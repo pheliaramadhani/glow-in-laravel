@@ -30,6 +30,7 @@ setelah perbaikan, bukan contoh buatan.
 7. [BAB 7 — Autentikasi dan Validasi](#bab-7--autentikasi-dan-validasi)
 8. [BAB 8 — Testing Postman](#bab-8--testing-postman)
 9. [BAB 9 — Kesimpulan dan Ringkasan](#bab-9--kesimpulan-dan-ringkasan)
+10. [Lampiran A — Eksekusi Nyata (tinker + uji endpoint)](#lampiran-a--eksekusi-nyata-php-artisan-tinker--uji-endpoint)
 
 ---
 
@@ -1980,3 +1981,274 @@ berbeda, sehingga tidak diperlukan tabel terpisah.
 
 Status gagal umum: `401` (tanpa token/token tidak valid), `404` (data tidak
 ditemukan), `409` (duplikat follow), `422` (validasi gagal/self-follow).
+---
+
+## LAMPIRAN A — Eksekusi Nyata (php artisan tinker + uji endpoint)
+
+Lampiran ini mendokumentasikan eksekusi **nyata** yang dijalankan pada project
+Glowin, mulai dari pembuatan token lewat `php artisan tinker` sampai pengujian
+endpoint lewat `curl` (setara dengan request di Postman). Eksekusi dijalankan
+pada database **SQLite sementara** agar data project (MySQL) tidak terganggu.
+Seluruh status code hasil uji cocok dengan tabel di BAB 8.
+
+### A.1 Lingkungan uji
+
+- OS: Windows (Git Bash).
+- PHP: 8.5.0, Laravel 13.42.0, Sanctum 4.x.
+- Database uji: file SQLite sementara `database/testing.sqlite` (dibuat dari
+  migrasi project, lalu di-seed).
+- Server uji: `php artisan serve --port=8001` dengan `DB_CONNECTION=sqlite`.
+- Base URL uji: `http://127.0.0.1:8001`.
+- Alat uji: `curl` (setara dengan request Postman). GUI Postman tidak tersedia
+  di lingkungan ini, tetapi setiap `curl` di bawah dapat disalin langsung ke
+  Postman (method, URL, header, body sama persis).
+
+### A.2 Menyiapkan database uji (sekali saja)
+
+```bash
+# 1. Buat file SQLite kosong
+touch database/testing.sqlite
+
+# 2. Jalankan migrasi ke database SQLite
+DB_CONNECTION=sqlite DB_DATABASE=/d/Downloads/glow-in-lrv/database/testing.sqlite \
+  php artisan migrate --force
+
+# 3. Seed user awal
+DB_CONNECTION=sqlite DB_DATABASE=/d/Downloads/glow-in-lrv/database/testing.sqlite \
+  php artisan db:seed --force
+```
+
+Seeder bawaan hanya membuat satu user (`username = user1`). Untuk uji follow
+dibutuhkan minimal dua user. User kedua dibuat lewat tinker:
+
+```bash
+DB_CONNECTION=sqlite DB_DATABASE=/d/Downloads/glow-in-lrv/database/testing.sqlite \
+  php artisan tinker
+```
+
+```php
+$u1 = \App\Models\User::firstOrCreate(['username' => 'user1'], [
+    'name' => 'admin',
+    'bio' => 'Halo, saya pengguna Glow-in.',
+    'location' => 'Bandung, Indonesia',
+    'password' => \Illuminate\Support\Facades\Hash::make('password'),
+]);
+
+$u2 = \App\Models\User::firstOrCreate(['username' => 'user2'], [
+    'name' => 'Sari',
+    'bio' => 'Bio awal user 2',
+    'location' => 'Jakarta',
+    'password' => \Illuminate\Support\Facades\Hash::make('password'),
+]);
+
+echo "user1 id=" . $u1->id . PHP_EOL;
+echo "user2 id=" . $u2->id . PHP_EOL;
+```
+
+Hasil nyata:
+
+```
+user1 id=1 username=user1
+user2 id=2 username=user2
+```
+
+### A.3 Membuat token lewat tinker (langkah kunci)
+
+Jalankan tinker pada database uji:
+
+```bash
+DB_CONNECTION=sqlite DB_DATABASE=/d/Downloads/glow-in-lrv/database/testing.sqlite \
+  php artisan tinker
+```
+
+Lalu buat token untuk masing-masing user:
+
+```php
+$user1 = \App\Models\User::find(1);
+echo $user1->createToken('postman')->plainTextToken;
+
+$user2 = \App\Models\User::find(2);
+echo $user2->createToken('postman')->plainTextToken;
+```
+
+Hasil nyata (token dipotong sebagian untuk keamanan, format asli
+`{id}|{plaintext}`):
+
+```
+1|rhFD39CMUkMT4VfGVbjNh3RVWz3v4oMXUR04PsUV438e79c9
+2|r12yu32oopMZDZTMsytViQJWFb2ylEPFyp8y5R5Gabbfeaef
+```
+
+Catatan: token hanya ditampilkan sekali saat dibuat. Simpan di teks sementara
+atau langsung masukkan ke environment Postman. Token disimpan di tabel
+`personal_access_tokens` (kolom `token` berisi hash SHA-256 dari bagian setelah
+`|`), sehingga token asli tidak bisa diambil ulang dari database.
+
+### A.4 Menjalankan server uji
+
+```bash
+DB_CONNECTION=sqlite DB_DATABASE=/d/Downloads/glow-in-lrv/database/testing.sqlite \
+  php artisan serve --port=8001
+```
+
+Server berjalan di `http://127.0.0.1:8001`. Biarkan terminal ini terbuka.
+
+### A.5 Environment Postman (variabel)
+
+| Variable | Nilai (contoh nyata) | Keterangan |
+|---|---|---|
+| `base_url` | `http://127.0.0.1:8001` | alamat server uji |
+| `token_user1` | `1\|rhFD...79c9` | token user1 (dari tinker) |
+| `token_user2` | `2\|r12y...bfeaef` | token user2 (dari tinker) |
+| `user_id_target` | `2` | id user yang di-follow |
+
+Setiap request: URL pakai `{{base_url}}/api/...`, tab Authorization →
+Bearer Token → `{{token_user1}}` (atau `{{token_user2}}`), tab Headers →
+`Accept: application/json`. Untuk request dengan body, tambahkan
+`Content-Type: application/json` (Postman menambahkannya otomatis bila Body
+dipilih raw + JSON).
+
+### A.6 Hasil eksekusi nyata (curl setara Postman)
+
+Semua request dijalankan berurutan. Status code dan response nyata:
+
+| No | Skenario | Method & URL | Token | Status nyata |
+|---|---|---|---|---|
+| 1 | Profil tanpa token | GET `/api/profile` | tidak ada | `401` |
+| 2 | Profil token tidak valid | GET `/api/profile` | invalid | `401` |
+| 3 | Profil user login | GET `/api/profile` | user1 | `200` |
+| 4 | Update bio & location | PATCH `/api/profile` | user1 | `200` |
+| 5 | Update lokasi > 100 karakter | PATCH `/api/profile` | user1 | `422` |
+| 6 | Daftar followers (kosong) | GET `/api/profile/followers` | user1 | `200` |
+| 7 | Daftar following (kosong) | GET `/api/profile/following` | user1 | `200` |
+| 8 | Follow user 2 | POST `/api/users/2/follow` | user1 | `201` |
+| 9 | Follow user 2 lagi (duplikat) | POST `/api/users/2/follow` | user1 | `409` |
+| 10 | Follow diri sendiri | POST `/api/users/1/follow` | user1 | `422` |
+| 11 | Follow user tidak ada | POST `/api/users/999/follow` | user1 | `404` |
+| 12 | Followers user 2 (berisi user 1) | GET `/api/profile/followers` | user2 | `200` |
+| 13 | Following user 1 (berisi user 2) | GET `/api/profile/following` | user1 | `200` |
+| 14 | Unfollow user 2 | DELETE `/api/users/2/follow` | user1 | `200` |
+| 15 | Unfollow relasi yang sudah tidak ada | DELETE `/api/users/2/follow` | user1 | `404` |
+| 16 | Cek akun user 2 masih ada | GET `/api/profile` | user2 | `200` |
+| 17 | Hapus avatar | DELETE `/api/profile/avatar` | user1 | `200` |
+| 18 | Hapus avatar saat sudah kosong | DELETE `/api/profile/avatar` | user1 | `404` |
+
+Semua status code nyata sama dengan tabel BAB 8.4.
+
+### A.7 Contoh response nyata (dipersingkat)
+
+**Langkah 3 — GET `/api/profile` (user1, `200`):**
+
+```json
+{
+  "id": 1,
+  "username": "user1",
+  "name": "admin",
+  "bio": "Halo, saya pengguna Glow-in.",
+  "location": "Bandung, Indonesia",
+  "profile_pic": "https://images.unsplash.com/photo-1502685104226-ee32379fefbe?auto=format&fit=crop&w=200&q=80",
+  "role": "postinger",
+  "posts_count": 0,
+  "followers_count": 0,
+  "following_count": 0,
+  "posts": []
+}
+```
+
+**Langkah 4 — PATCH `/api/profile` (user1, `200`):**
+
+```json
+{
+  "id": 1,
+  "username": "user1",
+  "name": "admin",
+  "bio": "Bio baru dari Postman",
+  "location": "Jakarta",
+  "posts_count": 0,
+  "followers_count": 0,
+  "following_count": 0
+}
+```
+
+**Langkah 5 — PATCH lokasi > 100 karakter (`422`):**
+
+```json
+{
+  "message": "The location field must not be greater than 100 characters.",
+  "errors": {
+    "location": ["The location field must not be greater than 100 characters."]
+  }
+}
+```
+
+**Langkah 8 — POST `/api/users/2/follow` (`201`):**
+
+```json
+{
+  "success": true,
+  "message": "Followed successfully",
+  "data": {
+    "follow_id": 1,
+    "follower_id": 1,
+    "following_id": 2,
+    "followed_at": "2026-12-20T19:48:22+07:00",
+    "follower": { "id": 1, "username": "user1", "role": "postinger" },
+    "following": { "id": 2, "username": "user2", "role": "postinger" }
+  }
+}
+```
+
+**Langkah 9 — duplikat (`409`):** `{ "success": false, "message": "Already following this user" }`
+
+**Langkah 10 — self-follow (`422`):** `{ "success": false, "message": "You cannot follow yourself" }`
+
+**Langkah 11 — target tidak ada (`404`):** `{ "success": false, "message": "User not found" }`
+
+**Langkah 12 — followers user2 (`200`):** `data.followers` berisi user1 dengan
+`follower_id: 1`, `following_id: 2`, `counts.followers: 1`.
+
+**Langkah 13 — following user1 (`200`):** `data.following` berisi user2 dengan
+`follower_id: 1`, `following_id: 2`, `counts.following: 1`.
+
+**Langkah 14 — unfollow (`200`):** `{ "success": true, "message": "Unfollowed successfully" }`
+
+**Langkah 15 — unfollow lagi (`404`):** `{ "success": false, "message": "Follow relation not found" }`
+
+**Langkah 16 — akun user2 masih ada (`200`):** response berisi profil user2
+dengan `followers_count: 0`, `following_count: 0`.
+
+**Langkah 17 — hapus avatar (`200`):** `{ "message": "Avatar deleted successfully", "data": { "profile_pic": null } }`
+
+**Langkah 18 — hapus avatar lagi (`404`):** `{ "message": "Avatar not found" }`
+
+### A.8 Pembersihan setelah uji
+
+Setelah eksekusi, hapus database uji dan kembalikan konfigurasi project ke MySQL:
+
+```bash
+# Hapus database uji
+rm -f database/testing.sqlite
+
+# Kembalikan .env ke MySQL (jika sempat diubah)
+# (pada eksekusi ini .env dikembalikan ke state semula)
+
+# Hapus token uji (otomatis ikut terhapus bersama database SQLite)
+```
+
+Token uji tidak pernah masuk ke database project (MySQL), sehingga tidak perlu
+pembersihan token di project nyata. File bantu (`inspect_db.php`,
+`create_test_users.php`, `create_tokens.php`, `run_tests.sh`, `test_log.txt`)
+dihapus setelah dokumentasi selesai.
+
+### A.9 Kesimpulan eksekusi
+
+- Token Sanctum berhasil dibuat lewat `php artisan tinker` dan dipakai untuk
+  autentikasi di semua endpoint.
+- Seluruh 18 skenario menghasilkan status code sesuai implementasi
+  (`401`, `200`, `201`, `404`, `409`, `422`).
+- Follow membuat baris di tabel `follows` dan notifikasi `follow`; unfollow
+  menghapus baris tersebut tanpa menghapus akun target.
+- Avatar (URL) dapat dihapus dan menjadi `null`; penghapusan ulang menghasilkan
+  `404`.
+- Kolom sensitif (`password`, `remember_token`, `api_key`) tidak pernah muncul
+  di response JSON.
