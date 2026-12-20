@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Follow;
+use App\Models\Notification;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -60,11 +61,7 @@ class FollowController extends Controller
      */
     public function followers(Request $request): JsonResponse
     {
-        $owner = $this->resolveOwner($request);
-
-        if ($owner instanceof JsonResponse) {
-            return $owner;
-        }
+        $owner = $request->user();
 
         return $this->success('Followers retrieved successfully', [
             'followers' => $this->followersList($owner),
@@ -79,16 +76,83 @@ class FollowController extends Controller
      */
     public function following(Request $request): JsonResponse
     {
-        $owner = $this->resolveOwner($request);
-
-        if ($owner instanceof JsonResponse) {
-            return $owner;
-        }
+        $owner = $request->user();
 
         return $this->success('Following retrieved successfully', [
             'following' => $this->followingList($owner),
             'counts' => ['following' => $owner->following()->count()],
         ]);
+    }
+
+    /**
+     * Follow user lain berdasarkan id user target.
+     *
+     * POST /api/users/{id}/follow
+     */
+    public function follow(Request $request, string $id): JsonResponse
+    {
+        $target = User::query()->find($id);
+
+        if (! $target) {
+            return $this->error('User not found', 404);
+        }
+
+        $followerId = (int) $request->user()->id;
+
+        if ((int) $target->id === $followerId) {
+            return $this->error('You cannot follow yourself', 422);
+        }
+
+        $exists = Follow::query()
+            ->where('follower_id', $followerId)
+            ->where('following_id', $target->id)
+            ->exists();
+
+        if ($exists) {
+            return $this->error('Already following this user', 409);
+        }
+
+        $follow = Follow::query()->create([
+            'follower_id' => $followerId,
+            'following_id' => (int) $target->id,
+        ]);
+
+        Notification::create([
+            'user_id' => $target->id,
+            'actor_id' => $followerId,
+            'type' => 'follow',
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Followed successfully',
+            'data' => $this->followPayload($follow->load(['follower', 'following'])),
+        ], 201);
+    }
+
+    /**
+     * Unfollow user lain berdasarkan id user target.
+     *
+     * DELETE /api/users/{id}/follow
+     */
+    public function unfollow(Request $request, string $id): JsonResponse
+    {
+        $target = User::query()->find($id);
+
+        if (! $target) {
+            return $this->error('User not found', 404);
+        }
+
+        $deleted = Follow::query()
+            ->where('follower_id', (int) $request->user()->id)
+            ->where('following_id', $target->id)
+            ->delete();
+
+        if ($deleted === 0) {
+            return $this->error('Follow relation not found', 404);
+        }
+
+        return $this->success('Unfollowed successfully');
     }
 
     /**

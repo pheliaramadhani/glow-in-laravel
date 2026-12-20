@@ -58,6 +58,9 @@ class ProfileController extends Controller
             'is_anonymous' => ['sometimes', 'boolean'],
         ]);
 
+        // Simpan URL avatar lama untuk dihapus bila diganti dengan avatar lain.
+        $oldProfilePic = $user->profile_pic;
+
         // Profile fields ada langsung di tabel users (sesuai PHP Native).
         $user->fill(Arr::only($validated, [
             'name', 'username', 'bio', 'location', 'profile_pic', 'header_pic',
@@ -66,8 +69,70 @@ class ProfileController extends Controller
 
         $user->save();
 
+        if (array_key_exists('profile_pic', $validated) && $oldProfilePic !== $user->profile_pic) {
+            $this->deleteLocalAvatarFile($oldProfilePic);
+        }
+
         return response()->json(
             $user->fresh()->loadCount(['posts', 'followers', 'following'])
         );
+    }
+
+    /**
+     * Delete only the authenticated user's profile picture (avatar).
+     */
+    public function destroyAvatar(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        if (empty($user->profile_pic)) {
+            return response()->json([
+                'message' => 'Avatar not found',
+            ], 404);
+        }
+
+        $oldProfilePic = $user->profile_pic;
+
+        $user->profile_pic = null;
+        $user->save();
+
+        $this->deleteLocalAvatarFile($oldProfilePic);
+
+        return response()->json([
+            'message' => 'Avatar deleted successfully',
+            'data' => $user->fresh()->loadCount(['posts', 'followers', 'following']),
+        ]);
+    }
+
+    /**
+     * Hapus file avatar lokal dengan aman. URL eksternal dibiarkan.
+     */
+    private function deleteLocalAvatarFile(?string $path): void
+    {
+        if (empty($path) || filter_var($path, FILTER_VALIDATE_URL)) {
+            return;
+        }
+
+        $relative = ltrim(str_replace('\\', '/', $path), '/');
+        $publicPath = realpath(public_path());
+
+        if ($publicPath === false) {
+            return;
+        }
+
+        $fullPath = realpath(public_path($relative));
+
+        // Hanya hapus file yang benar-benar berada di dalam folder public.
+        if ($fullPath === false || ! is_file($fullPath)) {
+            return;
+        }
+
+        $publicPath = rtrim($publicPath, DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR;
+
+        if (! str_starts_with($fullPath, $publicPath)) {
+            return;
+        }
+
+        @unlink($fullPath);
     }
 }
