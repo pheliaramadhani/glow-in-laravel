@@ -1,0 +1,534 @@
+:root {
+  /* Variabel di-update agar sesuai dengan growincss.css */
+  --bg-color: #F8F6F2;
+  --card-bg: #FFFFFF;
+  --text-primary: #1A1A1A;
+  --text-secondary: #666666;
+  --text-tertiary: #999999;
+  --accent-orange: #ff8c00;
+  --accent-green: #2ecc71;
+  --border-color: #E0E0E0;
+  --sidebar-width-left: 280px;
+  --sidebar-width-right: 360px;
+  
+  /* Warna spesifik Chat */
+  --incoming-message-bg: #ffffff;
+  --outgoing-message-bg: #ff8c00; /* Menggunakan --accent-orange */
+  --outgoing-message-text: #ffffff;
+  --active-bg: #f8f8f8;
+  --text-medium: #888;
+  --background-chat: #fefcf9;
+}
+
+/* Reset dan Styling Dasar */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Inter', sans-serif;
+}
+
+body {
+  background-color: #FFFFFF;
+  color: var(--text-primary);
+  height: 100vh;
+  overflow: hidden;
+}
+
+.hidden-checkbox {
+  display: none;
+}
+
+.d-flex{
+  align-self: flex-end;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.menu-toggle-btn,
+.close-btn {
+  display: none;
+  font-size: 24px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  color: var(--text-primary);
+}
+
+/* Kode layout utama dan sidebar dihapus karena sudah di-handle sepenuhnya oleh base.css */
+
+/* ==================== 2. MAIN CONTENT - DUA PANEL ==================== */
+
+.main-content { /* Mengganti #main-content */
+  flex: 1;
+  border-left: 1px solid #EEEEEE;
+  overflow: hidden; 
+  height: 100vh;
+  display: flex;
+  background-color: var(--background-chat);
+}
+
+.main-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 20px;
+  background-color: #FFFFFF;
+  border-bottom: 1px solid var(--border-color);
+  flex-shrink: 0;
+}
+
+.main-header .menu-toggle-btn {
+    margin-right: 15px;
+}
+
+.panel-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0;
+}
+
+
+/* ==================== MESSAGES LIST PANEL (Kiri Main Content) ==================== */
+
+.messages-list-panel {
+  width: 320px;
+  background-color: var(--card-bg); /* Menggunakan --card-bg (putih) */
+  border-right: 1px solid var(--border-color);
+  padding: 0; /* Padding diatur di dalam elemen (header, search) */
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow-y: auto;
+}
+
+/* Penyesuaian padding untuk elemen di messages-list-panel */
+.messages-list-panel .main-header {
+    padding: 20px;
+}
+.messages-list-panel .panel-title {
+    margin: 0;
+}
+
+
+.search-bar {
+  margin-top: 10px;
+  padding: 0 20px 15px 20px;
+}
+
+.search-bar input {
+  width: 100%;
+  padding: 10px 15px;
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  font-size: 14px;
+  background-color: var(--bg-color); /* Menggunakan --bg-color */
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+}
+
+.search-bar input:focus {
+  border-color: #ff6b00;
+  background-color: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.12);
+}
+
+.smart-chat-button {
+  background-color: var(--accent-orange); /* Menggunakan --accent-orange */
+  color: white;
+  border: none;
+  padding: 10px;
+  border-radius: 20px;
+  font-size: 14px;
+  cursor: pointer;
+  margin: 0 20px 20px 20px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 0.2s;
+  text-align: center;
+}
+
+.smart-chat-button:hover {
+  background-color: #e57d00;
+}
+
+.chat-list {
+  flex-grow: 1;
+  overflow-y: auto;
+}
+
+.chat-item {
+  display: flex;
+  align-items: center;
+  padding: 12px 20px;
+  border-left: 3px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.2s;
+  position: relative;
+}
+
+.chat-item:hover:not(.selected) {
+  background-color: #F8F9FA; /* Hover yang lebih lembut */
+}
+
+.chat-item.selected {
+  background-color: var(--active-bg);
+}
+
+.chat-item.selected::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background-color: var(--accent-orange);
+}
+
+.avatar {
+  width: 45px;
+  height: 45px;
+  background-color: #c0c0c0;
+  border-radius: 50%;
+  margin-right: 15px;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.avatar.online::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 10px;
+  height: 10px;
+  background-color: var(--accent-green); /* Menggunakan --accent-green */
+  border: 2px solid var(--card-bg);
+  border-radius: 50%;
+}
+
+.chat-info {
+  flex-grow: 1;
+  min-width: 0;
+}
+
+.chat-name {
+  font-weight: bold;
+  font-size: 15px;
+  margin-bottom: 2px;
+}
+
+.chat-preview {
+  color: var(--text-secondary); /* Menggunakan --text-secondary */
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat-item.selected .chat-preview {
+  color: var(--text-primary);
+}
+
+.chat-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.chat-meta .time {
+  font-size: 12px;
+  color: var(--text-tertiary); /* Menggunakan --text-tertiary */
+}
+
+.chat-meta .badge {
+  background-color: var(--accent-orange);
+  color: white;
+  font-size: 10px;
+  font-weight: bold;
+  padding: 2px 6px;
+  border-radius: 10px;
+  position: relative; 
+  z-index: 2;
+}
+
+
+/* ==================== CHAT VIEW PANEL (Kanan Main Content) ==================== */
+.chat-view-panel {
+  flex-grow: 1;
+  background-color: var(--background-chat);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.chat-header {
+  background-color: var(--card-bg);
+  padding: 15px 25px;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.back-to-chats {
+  display: none;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: 18px;
+  margin-right: 12px;
+}
+
+.chat-header .avatar {
+  margin-right: 10px;
+}
+
+.chat-header-info {
+  flex-grow: 1;
+}
+
+.chat-header-info .chat-name {
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.chat-header-info .status {
+  font-size: 12px;
+  color: var(--accent-green);
+}
+
+.more-icon {
+  font-size: 20px;
+  cursor: pointer;
+  color: var(--text-tertiary);
+  margin-left: 10px;
+}
+
+.conversation-area {
+  flex-grow: 1;
+  overflow-y: auto;
+  padding: 20px 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.conversation-area .chat-empty-text {
+  margin: auto;
+  text-align: center;
+  color: #9CA3AF;
+  font-size: 14px;
+  padding: 24px;
+}
+
+.message {
+  max-width: 75%;
+  padding: 12px 15px;
+  border-radius: 12px;
+  font-size: 15px;
+  line-height: 1.4;
+  position: relative;
+}
+
+.message p {
+  margin-bottom: 2px;
+}
+
+.message .time {
+  font-size: 10px;
+  color: inherit;
+  text-align: right;
+  display: block;
+  margin-top: 5px;
+}
+
+/* Message from Other User (Incoming) */
+.message.incoming {
+  align-self: flex-start;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.message.incoming p {
+  background-color: var(--incoming-message-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  border-bottom-left-radius: 3px;
+  padding: 10px 15px;
+  max-width: 100%;
+  margin-bottom: 0;
+}
+
+.message.incoming .avatar-message {
+  width: 35px;
+  height: 35px;
+  background-color: #c0c0c0;
+  border-radius: 50%;
+  flex-shrink: 0;
+  align-self: flex-end;
+  order: -1;
+}
+
+.message.incoming .time {
+  color: var(--text-tertiary);
+  font-size: 10px;
+  order: 1;
+  margin-top: 0;
+}
+
+/* Message from Current User (Outgoing) */
+.message.outgoing {
+  align-self: flex-end;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.message.outgoing p {
+  background-color: var(--outgoing-message-bg);
+  color: var(--outgoing-message-text);
+  border-radius: 12px;
+  border-top-right-radius: 3px;
+  padding: 10px 15px;
+  margin-bottom: 5px;
+  max-width: 100%;
+}
+
+.message.outgoing .time {
+  color: var(--text-tertiary);
+  margin-top: 0;
+}
+
+.message.outgoing .avatar-message {
+  display: none;
+}
+
+
+.message-input-area {
+  background-color: var(--card-bg);
+  padding: 15px 25px;
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.message-input-area input {
+  flex-grow: 1;
+  padding: 10px 15px;
+  border: 1px solid var(--border-color);
+  border-radius: 20px;
+  font-size: 14px;
+  margin-right: 10px;
+  background-color: var(--bg-color);
+  outline: none;
+}
+
+.send-button {
+  background-color: var(--accent-orange);
+  color: white;
+  border: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  flex: none;
+  transition: background-color 0.2s, transform 0.2s;
+}
+
+.send-button:hover {
+  background-color: #e57d00;
+}
+
+.send-button:active {
+  transform: scale(0.94);
+}
+
+/* ==================== MEDIA QUERY (RESPONSIVE) - Mengikuti 1100px ==================== */
+@media (max-width: 1100px) {
+  /* Komponen Mobile Overlay dihapus karena sudah di-handle oleh base.css */
+  /* Header dan Main Content Mobile */
+  .main-content {
+    width: 100%;
+    border-left: none;
+    flex-direction: column;
+  }
+
+  .main-header {
+    padding: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 500;
+  }
+  
+  .menu-toggle-btn {
+    display: block;
+    margin-right: 16px; 
+  }
+
+  .messages-list-panel {
+    width: 100%;
+    border-right: none;
+    padding: 0 0 10px 0; /* Sesuaikan padding agar tidak terlalu lebar di mobile */
+  }
+  
+  .messages-list-panel .main-header {
+      padding: 16px 20px;
+  }
+
+  .search-bar {
+      padding: 0 16px 15px 16px;
+  }
+  
+  .smart-chat-button {
+      margin: 0 16px 20px 16px;
+  }
+  
+  .chat-item {
+      padding: 12px 16px;
+  }
+  
+  .chat-view-panel {
+    /* Sembunyikan Chat View secara default di mobile */
+    display: none; 
+  }
+
+  .main-content.chat-open .messages-list-panel {
+    display: none;
+  }
+
+  .main-content.chat-open .chat-view-panel {
+    display: flex;
+    width: 100%;
+    min-height: 0;
+  }
+
+  .main-content.chat-open .back-to-chats {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+/* Media query tambahan untuk memastikan chat view panel disembunyikan di bawah 600px */
+@media (max-width: 600px) {
+    .chat-header, .message-input-area {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+    .conversation-area {
+        padding: 15px;
+    }
+}

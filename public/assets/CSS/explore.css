@@ -1,0 +1,28 @@
+/* =============================================================
+   EXPLORE.CSS — Explore feed + search bar header
+   ============================================================= */
+
+.explore-top-search {
+    margin: 0 !important;
+    width: min(440px, 60vw);
+    max-width: 440px;
+}
+
+.explore-feed-container {
+    padding-top: 16px;
+    padding-bottom: 40px;
+}
+
+.explore-post-card {
+    cursor: pointer;
+}
+
+.explore-post-card .post-body {
+    white-space: pre-line;
+}
+
+@media (max-width: 768px) {
+    .explore-top-search {
+        width: min(440px, 52vw);
+    }
+}

@@ -1,0 +1,1420 @@
+/* =============================================================
+   BASE.CSS — Glow-in Master Shared Design System
+   =============================================================
+   DAFTAR ISI (TABLE OF CONTENTS):
+   1. CSS VARIABLES & THEME TOKENS
+   2. RESET & GLOBAL TYPOGRAPHY
+   3. BASE LAYOUT & NAVIGATION STRUCTURE
+   4. SIDEBAR DESKTOP & MOBILE NAVIGATION
+   5. POST CARD & FEED UI (TWEET-CARD)
+   6. INTERACTIVE BUTTONS & BADGES
+   7. MODALS, TOASTS & REALTIME BANNER
+   8. RESPONSIVE MEDIA QUERIES
+   ============================================================= */
+
+/* ===== CSS VARIABLES ===== */
+:root {
+    --bg-color: #F8F6F2;
+    --card-bg: #FFFFFF;
+    --text-primary: #1A1A1A;
+    --text-secondary: #666666;
+    --text-tertiary: #999999;
+    --accent-orange: #ff8c00;
+    --accent-green: #2ecc71;
+    --border-color: #E0E0E0;
+    --sidebar-width-left: 280px;
+    --sidebar-width-right: 340px;
+}
+
+/* ===== RESET ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+body {
+    background-color: #FFFFFF;
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow: hidden;
+}
+
+/* ===== LAYOUT ===== */
+.hidden-checkbox {
+    display: none;
+}
+
+.menu-toggle-btn,
+.close-btn {
+    display: none;
+    font-size: 24px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    color: var(--text-primary);
+}
+
+.layout {
+    display: flex;
+    max-width: 1600px;
+    margin: 0 auto;
+    height: 100vh;
+}
+
+.container {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 0 40px;
+}
+
+/* ===== LEFT SIDEBAR ===== */
+.sidebar-left {
+    width: var(--sidebar-width-left);
+    background-color: #FFFFFF;
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    position: relative;
+    z-index: 1000;
+    transition: transform 0.3s ease-out;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--accent-orange);
+    margin-bottom: 40px;
+}
+
+.logo-icon {
+    font-size: 28px;
+}
+
+.nav-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    flex: 1;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 12px 16px;
+    text-decoration: none;
+    color: #4A4A4A;
+    font-weight: 600;
+    font-size: 16px;
+    border-radius: 12px;
+    transition: color 0.2s, background-color 0.2s;
+    box-sizing: border-box;
+}
+
+.nav-item:hover,
+.nav-item.active {
+    background-color: #F4F7FE;
+    color: var(--text-primary);
+}
+
+.icon-wrapper {
+    position: relative;
+}
+
+.badge {
+    position: absolute;
+    top: -6px;
+    right: -10px;
+    background-color: var(--accent-orange);
+    color: #FFFFFF;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 10px;
+    border: 2px solid #FFFFFF;
+    font-weight: 700;
+}
+
+.post-btn {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: var(--accent-orange);
+    color: #FFFFFF;
+    border: none;
+    width: 100%;
+    padding: 16px;
+    border-radius: 30px;
+    font-weight: 700;
+    font-size: 16px;
+    text-decoration: none;
+    cursor: pointer;
+    margin-bottom: 32px;
+    box-shadow: 0 4px 12px rgba(245, 138, 66, 0.3);
+}
+
+.user-profile-mini {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 16px;
+    cursor: pointer;
+    margin-top: auto;
+    background-color: #F8F9FA;
+    position: relative;
+}
+
+.avatar-mini {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.user-info-mini {
+    flex: 1;
+}
+
+.user-info-mini .name {
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.user-info-mini .handle {
+    font-size: 12px;
+    color: var(--text-tertiary);
+}
+
+.menu-dots {
+    color: var(--text-tertiary);
+}
+
+/* ===== INSTAGRAM-STYLE SIDEBAR (DESKTOP ONLY) ===== */
+@media (min-width: 1101px) {
+    .layout {
+        position: relative;
+        /* Agar absolute sidebar sejajar di dalam layout */
+    }
+
+    .sidebar-left {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 2000;
+        /* Ditingkatkan agar di atas top-header (z-index 1000) */
+        width: 88px;
+        padding: 32px 16px;
+        transition: width 0.26s cubic-bezier(0.16, 1, 0.3, 1), padding 0.26s ease, box-shadow 0.26s ease;
+        overflow-x: hidden;
+        white-space: nowrap;
+        background-color: #FFFFFF;
+    }
+
+    .sidebar-left:hover {
+        width: var(--sidebar-width-left);
+        padding: 32px;
+        box-shadow: 4px 0 15px rgba(0, 0, 0, 0.08);
+    }
+
+    .main-content {
+        margin-left: 88px;
+    }
+
+    /* Sembunyikan teks dengan transisi cepat agar hilang sebelum sidebar menyusut */
+    .sidebar-left .logo span,
+    .sidebar-left .nav-item span,
+    .sidebar-left .post-btn span {
+        opacity: 0;
+        visibility: hidden;
+        width: 0;
+        transform: translateX(-8px);
+        transition: opacity 0.1s ease, transform 0.1s ease, width 0s ease 0.1s, visibility 0s ease 0.1s;
+    }
+
+    /* Munculkan teks dengan transisi halus saat sidebar mengembang */
+    .sidebar-left:hover .logo span,
+    .sidebar-left:hover .nav-item span,
+    .sidebar-left:hover .post-btn span {
+        opacity: 1;
+        visibility: visible;
+        width: auto;
+        transform: translateX(0);
+        transition: opacity 0.22s ease 0.06s, transform 0.22s ease 0.06s, width 0s ease, visibility 0s ease;
+    }
+
+    /* Pusatkan icon secara default dan buang padding yang menggeser layout */
+    .sidebar-left .logo,
+    .sidebar-left .nav-item,
+    .sidebar-left .user-profile-mini {
+        justify-content: center;
+        padding-left: 0;
+        padding-right: 0;
+        width: 48px;
+        height: 48px;
+        margin-left: auto;
+        margin-right: auto;
+        gap: 0;
+        /* PENTING: Hilangkan gap agar icon benar-benar di tengah */
+    }
+
+    .sidebar-left .logo {
+        height: auto;
+        margin-bottom: 40px;
+    }
+
+    /* Kembalikan ke format asli saat di-hover */
+    .sidebar-left:hover .logo,
+    .sidebar-left:hover .nav-item,
+    .sidebar-left:hover .user-profile-mini {
+        justify-content: flex-start;
+        width: 100%;
+        margin-left: 0;
+        margin-right: 0;
+    }
+
+    .sidebar-left:hover .logo {
+        gap: 12px;
+    }
+
+    .sidebar-left:hover .nav-item {
+        gap: 18px;
+        padding: 12px 16px;
+    }
+
+    .sidebar-left:hover .user-profile-mini {
+        gap: 12px;
+    }
+
+    .sidebar-left:hover .user-profile-mini {
+        padding: 12px 16px;
+    }
+
+    /* Sembunyikan info user (nama & handle) dan menu dropdown */
+    .sidebar-left .user-info-mini,
+    .sidebar-left .post-dropdown {
+        display: none;
+    }
+
+    .sidebar-left:hover .user-info-mini,
+    .sidebar-left:hover .post-dropdown {
+        display: block;
+    }
+
+    /* Tombol Post melingkar saat kecil */
+    .sidebar-left .post-btn {
+        width: 48px;
+        height: 48px;
+        padding: 0;
+        border-radius: 50%;
+        margin: 0 auto 32px auto;
+        color: transparent;
+        /* Sembunyikan teks asli */
+        position: relative;
+    }
+
+    .sidebar-left .post-btn::after {
+        content: '+';
+        /* Ganti dengan icon plus */
+        color: white;
+        position: absolute;
+        font-size: 24px;
+    }
+
+    .sidebar-left:hover .post-btn {
+        width: 100%;
+        border-radius: 30px;
+        padding: 16px;
+        color: white;
+    }
+
+    .sidebar-left:hover .post-btn::after {
+        display: none;
+    }
+}
+
+/* ===== DROPDOWN (Sidebar & Post) ===== */
+.post-dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+/* GLOBAL SELECT & FORM DROPDOWNS */
+select,
+.custom-select,
+.post-visibility-select {
+    appearance: none;
+    background-color: #ffffff;
+    border: 1.5px solid #E5E7EB;
+    border-radius: 12px;
+    padding: 8px 32px 8px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #111827;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 16px;
+    transition: all 0.2s ease;
+}
+
+select:hover,
+select:focus,
+.custom-select:focus,
+.post-visibility-select:focus {
+    border-color: #ff6b00;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(255, 107, 0, 0.15);
+}
+
+/* GLOBAL ACTION DROPDOWN MENUS */
+.dropdown-menu,
+.dropdown-content,
+.post-dropdown-content,
+.sidebar-dropdown-menu {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: calc(100% + 4px);
+    background-color: #ffffff;
+    min-width: 160px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1), 0 4px 12px rgba(255, 107, 0, 0.08);
+    z-index: 100;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 107, 0, 0.15);
+    padding: 6px;
+    animation: popupBounceIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dropdown-menu a,
+.dropdown-menu button,
+.dropdown-content a,
+.dropdown-content button,
+.post-dropdown-content a,
+.post-dropdown-content button,
+.sidebar-dropdown-menu a,
+.sidebar-dropdown-menu button {
+    color: #374151;
+    padding: 10px 16px !important;
+    text-decoration: none;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 10px;
+    width: 100%;
+    box-sizing: border-box;
+    text-align: left !important;
+    background: none;
+    border: none;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: 10px;
+    transition: all 0.2s ease;
+    font-family: inherit;
+}
+
+.dropdown-menu a:hover,
+.dropdown-menu button:hover,
+.dropdown-content a:hover,
+.dropdown-content button:hover,
+.post-dropdown-content a:hover,
+.post-dropdown-content button:hover,
+.sidebar-dropdown-menu a:hover,
+.sidebar-dropdown-menu button:hover {
+    background-color: #ff6b00;
+    color: #ffffff !important;
+    transform: translateX(3px);
+}
+
+.dropdown-menu a:hover i,
+.dropdown-menu button:hover i,
+.dropdown-content a:hover i,
+.dropdown-content button:hover i,
+.post-dropdown-content a:hover i,
+.post-dropdown-content button:hover i,
+.sidebar-dropdown-menu a:hover i,
+.sidebar-dropdown-menu button:hover i {
+    color: #ffffff !important;
+}
+
+.dropdown-menu.show,
+.dropdown-content.show,
+.post-dropdown-content.show,
+.sidebar-dropdown-menu.show {
+    display: block;
+}
+
+.post-dropdown-btn {
+    background: none;
+    border: none;
+    color: var(--text-tertiary);
+    cursor: pointer;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    border-radius: 50%;
+    transition: all 0.2s ease;
+}
+
+.post-dropdown-btn:hover {
+    color: #ff6b00;
+    background-color: rgba(255, 107, 0, 0.1);
+}
+
+.post-visibility-btn {
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #ff6b00;
+    background-color: rgba(255, 107, 0, 0.08);
+    border: 1.5px solid #ff6b00;
+    border-radius: 20px;
+    cursor: pointer;
+    outline: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.post-visibility-btn:hover {
+    background-color: #ff6b00;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(255, 107, 0, 0.25);
+}
+
+/* ===== MAIN CONTENT ===== */
+.main-content {
+    flex: 1;
+    background-color: var(--bg-color);
+    border-left: 1px solid #EEEEEE;
+    border-right: 1px solid #EEEEEE;
+    overflow-y: auto;
+}
+
+.top-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 24px 40px;
+    background-color: #FFFFFF;
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    border-bottom: 1px solid #EEEEEE;
+}
+
+.top-header h1 {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.back-btn {
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    color: var(--text-primary);
+}
+
+/* ===== TWEET / POST CARD (Mockup Redesign) ===== */
+.tweet-card {
+    background-color: #FFFFFF;
+    border-radius: 24px;
+    padding: 24px;
+    margin: 12px 0 20px 0;
+    box-shadow: 0 4px 25px rgba(0, 0, 0, 0.04);
+    border: 1px solid rgba(0, 0, 0, 0.03);
+}
+
+.click-post {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}
+
+.post-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    background-color: #E5E7EB;
+}
+
+.post-user-info {
+    flex: 1;
+    display: flex;
+    align-items: center;
+}
+
+.post-user-info .name {
+    font-weight: 700;
+    font-size: 15px;
+    color: #111827;
+}
+
+.post-user-info .handle {
+    display: none;
+}
+
+.follow-pill-btn {
+    background-color: #ff6b00;
+    color: #ffffff !important;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 7px 22px;
+    border-radius: 20px;
+    border: 1.5px solid #ff6b00;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 4px 12px rgba(255, 107, 0, 0.25);
+}
+
+.follow-pill-btn:hover {
+    background-color: rgba(248, 246, 242, 0.9);
+    border-color: #ff6b00;
+    color: #ff6b00 !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 6px 16px rgba(255, 107, 0, 0.2);
+    transform: translateY(-1.5px);
+}
+
+.follow-pill-btn:active {
+    background-color: transparent !important;
+    border-color: #ff6b00 !important;
+    color: #ff6b00 !important;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    transform: translateY(0) scale(0.96);
+    box-shadow: none;
+}
+
+.follow-pill-btn.following {
+    background-color: #ffffff !important;
+    border: 1.5px solid #E5E7EB !important;
+    color: #374151 !important;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+
+.follow-pill-btn.following:hover {
+    background-color: #f9fafb !important;
+    border-color: #d1d5db !important;
+    color: #111827 !important;
+    transform: translateY(-1px);
+}
+
+.post-body {
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: #374151;
+    margin-bottom: 16px;
+}
+
+.tweet-media {
+    width: 100%;
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 16px;
+    background-color: #E2E8F0;
+}
+
+.tweet-media img {
+    width: 100%;
+    max-height: 450px;
+    object-fit: cover;
+    display: block;
+    border-radius: 16px;
+}
+
+.post-divider {
+    height: 1px;
+    background-color: #F3F4F6;
+    width: 100%;
+    margin: 16px 0 14px 0;
+}
+
+.tweet-actions {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 12px;
+    color: #6B7280;
+    font-size: 13.5px;
+    font-weight: 500;
+}
+
+.tweet-actions .item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.tweet-actions .item:hover {
+    color: #111827;
+}
+
+/* ===== RIGHT SIDEBAR ===== */
+.search-bar-desktop {
+    display: flex;
+    align-items: center;
+    padding: 10px 16px;
+    background-color: var(--light-bg);
+    border: 1.5px solid var(--border-color);
+    border-radius: 20px;
+    margin-bottom: 25px;
+    color: #888;
+    transition: all 0.2s ease;
+}
+
+.search-bar-desktop:focus-within {
+    background-color: #FFFFFF;
+    border-color: var(--accent-orange);
+    box-shadow: 0 0 0 4px rgba(255, 107, 0, 0.12);
+    color: var(--accent-orange);
+}
+
+.search-bar-desktop i {
+    margin-right: 10px;
+    font-size: 16px;
+    transition: color 0.2s ease;
+}
+
+.search-bar-desktop input {
+    border: none;
+    padding: 0;
+    outline: none;
+    background: transparent;
+    flex-grow: 1;
+    font-size: 14px;
+    color: var(--text-primary);
+}
+
+.sidebar-right {
+    width: var(--sidebar-width-right);
+    padding: 24px;
+    background-color: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+.leaderboard-card {
+    background-color: #FFFFFF;
+    border: 1px solid #EAEAEA;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+}
+
+.leaderboard-card h3 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid #F0F0F0;
+    color: #1A1A1A;
+}
+
+.leaderboard-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.leaderboard-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.leaderboard-item .rank-number {
+    font-weight: 700;
+    color: var(--text-tertiary);
+    min-width: 20px;
+}
+
+.leaderboard-item img {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.leaderboard-item .name {
+    font-size: 14px;
+    font-weight: 600;
+    flex: 1;
+}
+
+.leaderboard-item .points {
+    font-size: 12px;
+    color: var(--text-tertiary);
+    font-weight: 500;
+}
+
+.view-full {
+    display: block;
+    text-align: center;
+    margin-top: 24px;
+    color: var(--accent-orange);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* ===== OVERLAY ===== */
+#overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 90;
+    display: none;
+    cursor: pointer;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1100px) {
+    .layout {
+        flex-wrap: wrap;
+    }
+
+    body {
+        overflow-y: auto;
+    }
+
+    .sidebar-left {
+        width: 280px;
+        position: fixed;
+        height: 100vh;
+        left: 0;
+        top: 0;
+        transform: translateX(-100%);
+        box-shadow: 2px 0 10px rgba(0, 0, 0, 0.15);
+        padding: 32px;
+    }
+
+    .sidebar-left .logo span,
+    .sidebar-left .nav-item span,
+    .sidebar-left .user-profile-mini {
+        display: flex;
+    }
+
+    .sidebar-left .logo {
+        justify-content: flex-start;
+        margin-bottom: 40px;
+    }
+
+    .main-content {
+        flex: 1;
+    }
+
+    .top-header {
+        display: flex;
+        align-items: center;
+        padding: 24px 40px;
+        background-color: #FFFFFF;
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        border-bottom: 1px solid #EEEEEE;
+    }
+
+    .menu-toggle-btn {
+        display: block;
+        margin-right: 16px;
+    }
+
+    .close-btn {
+        display: block;
+        position: absolute;
+        top: 24px;
+        right: 24px;
+        color: var(--text-tertiary);
+    }
+
+    #menu-toggle:checked~.layout .sidebar-left {
+        transform: translateX(0);
+    }
+
+    #menu-toggle:checked~#overlay {
+        display: block;
+        background: none;
+    }
+
+    .container {
+        padding: 0 32px;
+    }
+}
+
+@media (max-width: 950px) {
+    .sidebar-right {
+        display: none;
+    }
+}
+
+@media (max-width: 768px) {
+    body {
+        overflow-y: auto;
+    }
+
+    .top-header {
+        padding: 16px;
+    }
+
+    .container {
+        padding: 0 16px;
+    }
+
+    .main-content {
+        margin-bottom: 60px;
+        border-left: none;
+        border-right: none;
+        overflow: visible;
+    }
+
+    .tweet-card:last-child {
+        padding-bottom: 16px;
+        margin-bottom: 100px;
+    }
+
+    .tweet-actions {
+        display: flex !important;
+        justify-content: space-around;
+        margin-top: 12px;
+        gap: 20px;
+    }
+
+    #menu-toggle:checked~#overlay {
+        display: block;
+        background: rgba(0, 0, 0, 0.5);
+    }
+}
+
+/* =============================================================
+   CHAT POPUP MODAL (Sesuai Mockup Gambar) & CLEAN SIDEBAR
+   ============================================================= */
+.chat-choice-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 999999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+.chat-choice-modal.show {
+    display: flex;
+}
+
+.chat-choice-backdrop {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(6px);
+}
+
+.chat-choice-container {
+    position: relative;
+    background: #1A1D24;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 28px;
+    padding: 32px;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+    z-index: 2;
+    animation: popupBounceIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+@keyframes popupBounceIn {
+    0% {
+        transform: scale(0.8);
+        opacity: 0;
+    }
+
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.chat-choice-header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+    padding: 0 4px;
+}
+
+.chat-choice-header h3 {
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.btn-close-modal {
+    background: rgba(255, 255, 255, 0.08);
+    border: none;
+    color: #9CA3AF;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 16px;
+}
+
+.btn-close-modal:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: #FFFFFF;
+}
+
+.chat-choice-grid {
+    display: flex;
+    gap: 20px;
+}
+
+/* 1. Keadaan Default (Kartu Putih) */
+.chat-type-card {
+    width: 135px;
+    height: 145px;
+    background: #FFFFFF;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    cursor: pointer;
+    border: 2px solid transparent;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    user-select: none;
+}
+
+.chat-type-icon-box {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: #FFF0E5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    color: #FF6B00;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.chat-type-label {
+    font-size: 15px;
+    font-weight: 700;
+    color: #111827;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 2. Keadaan Saat Dihover */
+.chat-type-card:hover {
+    transform: translateY(-6px);
+    border-color: #FF6B00;
+    box-shadow: 0 14px 30px rgba(255, 107, 0, 0.2);
+}
+
+.chat-type-card:hover .chat-type-icon-box {
+    background: #FFE4D1;
+    transform: scale(1.08);
+}
+
+/* 3. Keadaan Saat Ditekan (:active) */
+.chat-type-card:active {
+    background: #FF6B00 !important;
+    border-color: #FF6B00 !important;
+    transform: translateY(0) scale(0.96);
+    box-shadow: 0 4px 12px rgba(255, 107, 0, 0.3);
+}
+
+.chat-type-card:active .chat-type-icon-box {
+    background: #FFFFFF !important;
+    color: #FF6B00 !important;
+    transform: scale(1);
+}
+
+.chat-type-card:active .chat-type-label {
+    color: #111827 !important;
+}
+
+.chat-placeholder-toast {
+    margin-top: 24px;
+    padding: 10px 20px;
+    background: rgba(255, 107, 0, 0.15);
+    border: 1px solid rgba(255, 107, 0, 0.3);
+    color: #FF8A33;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+}
+
+.chat-placeholder-toast.show {
+    opacity: 1;
+}
+
+/* Clean sidebar utilities */
+.sidebar-post-link {
+    text-decoration: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.sidebar-profile-wrapper {
+    position: relative;
+}
+
+.sidebar-dots-btn {
+    padding: 0;
+    margin-left: 5px;
+    display: flex;
+    align-items: center;
+}
+
+.sidebar-dropdown-menu {
+    bottom: 100%;
+    top: auto;
+    right: 0;
+    margin-bottom: 10px;
+    min-width: 150px;
+}
+
+.sidebar-logout-link {
+    color: #ff4757;
+}
+
+@media (max-width: 520px) {
+    .chat-choice-grid {
+        flex-direction: column;
+        width: 100%;
+    }
+
+    .chat-type-card {
+        width: 100%;
+        height: 80px;
+        flex-direction: row;
+        justify-content: flex-start;
+        padding: 0 24px;
+    }
+}
+
+/* =============================================================
+   MASTER DESIGN SYSTEM HELPER UTILITIES
+   Gunakan class ini di seluruh halaman agar tidak ada inline CSS
+   ============================================================= */
+.clickable-card { cursor: pointer; }
+.empty-state, .loading-state { text-align: center; color: #6B7280; padding: 24px; font-size: 14.5px; }
+.error-state { text-align: center; color: #EF4444; padding: 24px; font-size: 14.5px; font-weight: 500; }
+.btn-cancel { text-decoration: none; text-align: center; display: inline-block; padding: 10px 20px; border-radius: 12px; background-color: #F3F4F6; color: #374151; font-weight: 600; border: none; cursor: pointer; transition: all 0.2s; }
+.btn-cancel:hover { background-color: #E5E7EB; color: #111827; }
+.text-link { color: #ff6b00; text-decoration: none; font-weight: 600; }
+.text-link:hover { text-decoration: underline; }
+.text-error { color: #EF4444; }
+.mt-12 { margin-top: 12px; }
+.mt-16 { margin-top: 16px; }
+.mt-20 { margin-top: 20px; }
+.mb-16 { margin-bottom: 16px; }
+.ml-14 { margin-left: 14px; }
+.text-xs { font-size: 11px; }
+.dropdown-left-menu { left: 0 !important; right: auto !important; min-width: 150px; top: 120%; }
+.text-center { text-align: center; }
+.d-none { display: none !important; }
+
+/* =============================================================
+   GLOBAL FORM & INPUT DESIGN SYSTEM (PREMIUM UI)
+   ============================================================= */
+.post-card {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+    border: 1px solid #EEEEEE;
+    margin: 28px auto;
+}
+
+.post-visibility-select {
+    padding: 6px 16px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #ff6b00;
+    background-color: rgba(255, 107, 0, 0.08);
+    border: 1.5px solid #ff6b00;
+    border-radius: 20px;
+    cursor: pointer;
+    outline: none;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.post-visibility-select:hover {
+    background-color: #ff6b00;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(255, 107, 0, 0.25);
+}
+
+.form-group {
+    margin-bottom: 20px;
+    text-align: left;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 700;
+    color: #1F2937;
+    font-size: 14px;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="url"],
+textarea,
+select {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1.5px solid #E5E7EB;
+    border-radius: 12px;
+    font-family: inherit;
+    font-size: 14.5px;
+    color: #111827;
+    background-color: #FAFAFA;
+    box-sizing: border-box;
+    outline: none;
+    resize: none;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+    border-color: #ff6b00;
+    background-color: #FFFFFF;
+    box-shadow: 0 0 0 4px rgba(255, 107, 0, 0.12);
+}
+
+.post-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+/* =============================================================
+   MASTER BUTTON DESIGN SYSTEM (GLOBAL UNIFORM BUTTONS)
+   Menyeragamkan gaya visual seluruh tombol (Primary, Secondary, Cancel)
+   tanpa mengubah ukuran (padding/width) masing-masing halaman.
+   ============================================================= */
+
+/* Base Button Rules */
+button,
+.btn,
+.btn-submit,
+.submit,
+.cancel,
+.btn-message,
+.post-btn {
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 14.5px;
+    padding: 10px 22px;
+    text-align: center;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* 1. Primary Orange Variant (3 Phases: Default, Hover, OnClick) */
+.btn-submit,
+.submit,
+.post-btn,
+.btn-primary {
+    background-color: #ff6b00 !important;
+    color: #ffffff !important;
+    border: 1.5px solid #ff6b00 !important;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 4px 14px rgba(255, 107, 0, 0.28);
+}
+
+.btn-submit:hover,
+.submit:hover,
+.post-btn:hover,
+.btn-primary:hover {
+    background-color: #F4F4F0 !important;
+    color: #ff6b00 !important;
+    border-color: #ff6b00 !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transform: translateY(-1.5px);
+    box-shadow: 0 8px 20px rgba(255, 107, 0, 0.25);
+}
+
+/* Phase 3: OnClick / Active (Transparent) */
+button:active,
+.btn:active,
+.btn-submit:active,
+.submit:active,
+.post-btn:active,
+.btn-primary:active {
+    background-color: transparent !important;
+    color: #ff6b00 !important;
+    border-color: #ff6b00 !important;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    transform: translateY(0) scale(0.96);
+    box-shadow: none;
+}
+
+/* 2. Secondary Outline Variant */
+.btn-message,
+.btn-secondary,
+.btn-google,
+.btn-apple {
+    background-color: rgba(255, 255, 255, 0.9);
+    color: #1f2937 !important;
+    border: 1.5px solid #e5e7eb;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.04);
+}
+
+.btn-message:hover,
+.btn-secondary:hover,
+.btn-google:hover,
+.btn-apple:hover {
+    background-color: #ffffff;
+    border-color: #d1d5db;
+    transform: translateY(-1px);
+}
+
+/* 3. Muted / Cancel Variant */
+.cancel,
+.btn-cancel {
+    background-color: rgba(243, 244, 246, 0.85);
+    color: #4b5563 !important;
+    border: none;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.cancel:hover,
+.btn-cancel:hover {
+    background-color: #e5e7eb;
+    color: #1f2937 !important;
+}
+/* ===== HOME.CSS (merged, native) ===== */
+/* =============================================================
+   HOME.CSS — Styles khusus halaman Home (Feed utama)
+   Membutuhkan: base.css
+   ============================================================= */
+
+/* Tab navigasi "For you / Following" */
+.main-nav-tabs {
+    display: flex;
+}
+
+.main-nav-tabs .tab {
+    padding: 0 30px;
+    margin: 0 20px;
+    border-bottom: 3px solid transparent;
+    text-decoration: none;
+    color: inherit;
+}
+
+.main-nav-tabs .tab:hover {
+    color: var(--accent-orange);
+}
+
+.main-nav-tabs .tab.active {
+    font-weight: bold;
+    padding-bottom: 10px;
+    margin: 0 20px;
+    border-bottom: 3px solid var(--accent-orange);
+    color: var(--accent-orange);
+}
+
+@media (max-width: 1100px) {
+    .main-nav-tabs {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+    }
+}
+
+@media (max-width: 600px) {
+    .main-nav-tabs {
+        width: auto;
+        flex: 1;
+        gap: 8px;
+        justify-content: space-evenly;
+        min-width: 0;
+    }
+
+    .main-nav-tabs .tab,
+    .main-nav-tabs .tab.active {
+        margin: 0;
+        padding: 0 6px 8px;
+        font-size: 13px;
+        text-align: center;
+    }
+}
+
+.btn-sm {
+    padding: 6px 12px !important;
+    font-size: 12px !important;
+}
