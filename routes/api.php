@@ -16,7 +16,9 @@ Route::get('/user', function (Request $request) {
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/profile', [ProfileController::class, 'show']);
     Route::match(['put', 'patch'], '/profile', [ProfileController::class, 'update']);
+    Route::post('/profile/avatar', [ProfileController::class, 'uploadAvatar']);
     Route::delete('/profile/avatar', [ProfileController::class, 'destroyAvatar']);
+    Route::delete('/profile', [ProfileController::class, 'destroyAccount']);
     Route::get('/profile/followers', [FollowController::class, 'followers']);
     Route::get('/profile/following', [FollowController::class, 'following']);
     Route::post('/users/{id}/follow', [FollowController::class, 'follow']);

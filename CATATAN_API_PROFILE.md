@@ -226,7 +226,7 @@ user tidak ditemukan), dan mengembalikan JSON.
 `follow()`, `unfollow()`.
 **Catatan audit:** file ini juga masih menyimpan method lama (`index`, `show`,
 `store`, `update`, `destroy`) dari pengerjaan sebelumnya. Method tersebut **tidak
-didaftarkan** di `routes/api.php` saat ini, jadi tidak termasuk tujuh endpoint
+didaftarkan** di `routes/api.php` saat ini, jadi tidak termasuk sembilan endpoint
 yang diuji di dokumen ini. Method privat yang dipakai oleh endpoint aktif:
 `followersList()`, `followingList()`, `followPayload()`, `userItem()`, `success()`,
 `error()`.
@@ -1300,6 +1300,177 @@ tidak ditemukan atau relasi follow tidak ada.
 
 ---
 
+### 4.8 POST `/api/profile/avatar` — Mengunggah foto profil (avatar)
+
+**1) Pengertian dan tujuan:** mengunggah file gambar sebagai avatar milik user
+yang login. File disimpan di folder `public/avatars/`, dan `profile_pic` diisi
+path lokal `/avatars/<nama-file>`.
+
+**2) Method dan URL:** `POST /api/profile/avatar`.
+
+**3) Alasan method:** POST dipakai karena membuat resource/file baru (upload).
+
+**4) Lokasi pendaftaran:** `routes/api.php` di dalam grup `auth:sanctum`.
+
+**5) Script route aktual:**
+
+```php
+Route::post('/profile/avatar', [ProfileController::class, 'uploadAvatar']);
+```
+
+**6) Controller dan method:** `App\Http\Controllers\Api\ProfileController@uploadAvatar`.
+
+**7) Script controller aktual:**
+
+```php
+public function uploadAvatar(Request $request): JsonResponse
+{
+    $user = $request->user();
+
+    $request->validate([
+        'avatar' => ['required', 'image', 'max:2048'],
+    ]);
+
+    $file = $request->file('avatar');
+    $dir = public_path('avatars');
+
+    if (! is_dir($dir)) {
+        mkdir($dir, 0755, true);
+    }
+
+    $filename = 'avatar_' . $user->id . '_' . time() . '.' . $file->getClientOriginalExtension();
+    $file->move($dir, $filename);
+
+    $oldProfilePic = $user->profile_pic;
+
+    $user->profile_pic = '/avatars/' . $filename;
+    $user->save();
+
+    $this->deleteLocalAvatarFile($oldProfilePic);
+
+    return response()->json([
+        'message' => 'Avatar uploaded successfully',
+        'data' => $user->fresh()->loadCount(['posts', 'followers', 'following']),
+    ]);
+}
+```
+
+**8) Penjelasan bertahap:**
+- Ambil user dari token.
+- Validasi field `avatar` wajib, harus gambar, maksimal 2048 KB.
+- Simpan file ke `public/avatars/` dengan nama `avatar_<user_id>_<timestamp>.<ext>`.
+- Simpan path `/avatars/<nama-file>` ke kolom `profile_pic`.
+- Avatar lama (jika file lokal) dihapus lewat helper aman. URL eksternal dibiarkan.
+
+**9) Model yang digunakan:** `User`.
+
+**10) Hubungan dengan database:** mengubah kolom `profile_pic` di tabel `users`.
+
+**11) Request dan response:**
+- Request: `multipart/form-data`, field `avatar` berisi file gambar.
+- Response sukses `200` (dipersingkat):
+
+```json
+{
+  "message": "Avatar uploaded successfully",
+  "data": {
+    "id": 1,
+    "username": "budi",
+    "profile_pic": "/avatars/avatar_1_1700000000.jpg",
+    "posts_count": 0,
+    "followers_count": 0,
+    "following_count": 0
+  }
+}
+```
+
+- Response gagal validasi `422` (file bukan gambar / terlalu besar).
+
+**12) HTTP status code:** `200` sukses, `401` tanpa token valid, `422` validasi gagal.
+
+**13) Contoh Postman:** method POST, URL
+`http://127.0.0.1:8000/api/profile/avatar`, tab Authorization Bearer Token,
+tab Body pilih form-data, key `avatar` type File, pilih gambar, klik Send.
+
+---
+
+### 4.9 DELETE `/api/profile` — Menghapus akun sendiri
+
+**1) Pengertian dan tujuan:** menghapus akun milik user yang login beserta data
+relasinya (cascade). Butuh konfirmasi password saat ini.
+
+**2) Method dan URL:** `DELETE /api/profile`.
+
+**3) Alasan method:** tindakannya penghapusan, jadi memakai DELETE.
+
+**4) Lokasi pendaftaran:** `routes/api.php` di dalam grup `auth:sanctum`.
+
+**5) Script route aktual:**
+
+```php
+Route::delete('/profile', [ProfileController::class, 'destroyAccount']);
+```
+
+**6) Controller dan method:** `App\Http\Controllers\Api\ProfileController@destroyAccount`.
+
+**7) Script controller aktual:**
+
+```php
+public function destroyAccount(Request $request): JsonResponse
+{
+    $request->validate([
+        'password' => ['required', 'current_password'],
+    ]);
+
+    $user = $request->user();
+
+    $user->tokens()->delete();
+    $user->delete();
+
+    return response()->json([
+        'message' => 'Account deleted successfully.',
+    ]);
+}
+```
+
+**8) Penjelasan bertahap:**
+- Validasi `password` wajib dan harus cocok dengan password user login
+  (`current_password`).
+- Ambil user dari token.
+- Hapus semua token Sanctum milik user.
+- Hapus user dari database. Relasi (posts, comments, follows, dll.) ikut
+  terhapus karena foreign key `cascadeOnDelete`.
+
+**9) Model yang digunakan:** `User`.
+
+**10) Hubungan dengan database:** menghapus baris di tabel `users`; cascade
+menghapus data terkait di tabel lain.
+
+**11) Request dan response:**
+- Request body:
+
+```json
+{ "password": "password-user" }
+```
+
+- Response sukses `200`:
+
+```json
+{ "message": "Account deleted successfully." }
+```
+
+- Response gagal password salah `422`.
+
+**12) HTTP status code:** `200` sukses, `401` tanpa token valid, `422` password
+salah atau tidak dikirim.
+
+**13) Contoh Postman:** method DELETE, URL
+`http://127.0.0.1:8000/api/profile`, Bearer Token, header
+`Accept: application/json`, `Content-Type: application/json`, body JSON
+`{"password":"password-user"}`.
+
+---
+
 ## BAB 5 — Penjelasan Alur Kerja REST API
 
 ### 5.1 Alur umum
@@ -1510,7 +1681,7 @@ Route::middleware('auth:sanctum')->group(function () {
 });
 ```
 
-Semua tujuh endpoint berada di grup ini. Tidak ada endpoint profile/follow yang
+Semua sembilan endpoint berada di grup ini. Tidak ada endpoint profile/follow yang
 bisa diakses tanpa token.
 
 ### 7.4 Cara mengirim Bearer Token di Postman

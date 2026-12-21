@@ -105,6 +105,59 @@ class ProfileController extends Controller
     }
 
     /**
+     * Upload avatar baru untuk user yang login (file multipart).
+     */
+    public function uploadAvatar(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        $request->validate([
+            'avatar' => ['required', 'image', 'max:2048'],
+        ]);
+
+        $file = $request->file('avatar');
+        $dir = public_path('avatars');
+
+        if (! is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+
+        $filename = 'avatar_' . $user->id . '_' . time() . '.' . $file->getClientOriginalExtension();
+        $file->move($dir, $filename);
+
+        $oldProfilePic = $user->profile_pic;
+
+        $user->profile_pic = '/avatars/' . $filename;
+        $user->save();
+
+        $this->deleteLocalAvatarFile($oldProfilePic);
+
+        return response()->json([
+            'message' => 'Avatar uploaded successfully',
+            'data' => $user->fresh()->loadCount(['posts', 'followers', 'following']),
+        ]);
+    }
+
+    /**
+     * Hapus akun user yang login. Butuh password saat ini untuk konfirmasi.
+     */
+    public function destroyAccount(Request $request): JsonResponse
+    {
+        $request->validate([
+            'password' => ['required', 'current_password'],
+        ]);
+
+        $user = $request->user();
+
+        $user->tokens()->delete();
+        $user->delete();
+
+        return response()->json([
+            'message' => 'Account deleted successfully.',
+        ]);
+    }
+
+    /**
      * Hapus file avatar lokal dengan aman. URL eksternal dibiarkan.
      */
     private function deleteLocalAvatarFile(?string $path): void
