@@ -32,3 +32,20 @@ Route::middleware('auth:sanctum')->group(function () {
 Route::apiResource('posts', PostController::class)
     ->names('api.posts')
     ->middleware('auth:sanctum');
+
+// Jaki API: explicit CRUD endpoints (registered last to select these handlers).
+use App\Http\Controllers\Api\Jaki\BookingController as JakiBookingApiController;
+use App\Http\Controllers\Api\Jaki\MessageController as JakiMessageApiController;
+use App\Http\Controllers\Api\Jaki\ScheduleController as JakiScheduleApiController;
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/messages', [JakiMessageApiController::class, 'store']);
+    Route::put('/messages/{id}', [JakiMessageApiController::class, 'update']);
+    Route::delete('/messages/{id}', [JakiMessageApiController::class, 'destroy']);
+    Route::post('/schedules', [JakiScheduleApiController::class, 'store']);
+    Route::put('/schedules/{id}', [JakiScheduleApiController::class, 'update']);
+    Route::delete('/schedules/{id}', [JakiScheduleApiController::class, 'destroy']);
+    Route::post('/bookings', [JakiBookingApiController::class, 'store']);
+    Route::put('/bookings/{id}', [JakiBookingApiController::class, 'update']);
+    Route::delete('/bookings/{id}', [JakiBookingApiController::class, 'destroy']);
+});
