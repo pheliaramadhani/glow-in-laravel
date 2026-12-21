@@ -1,0 +1,10 @@
+@extends('layouts.app')
+@section('title', 'Booking Konsultasi')
+@section('content')
+<x-top-header title="Booking Konsultasi" />
+<div class="container page-stack">
+@if(auth()->user()->role === 'postinger')<div class="schedule-form-card"><h2 class="section-title">Booking jadwal</h2><form method="POST" action="{{ route('jaki.bookings.store') }}" class="schedule-form">@csrf<div class="form-group"><label>Slot tersedia</label><select name="schedule_id" required><option value="">Pilih jadwal</option>@foreach($schedules as $s)<option value="{{ $s->id }}">{{ $s->spesialis?->name ?: $s->spesialis?->username }} · {{ $s->available_date?->format('d M Y') }} {{ substr((string)$s->start_time,0,5) }} · Rp {{ number_format($s->price_amount,0,',','.') }}</option>@endforeach</select></div><div class="form-group"><label>Catatan</label><textarea name="notes" maxlength="5000"></textarea></div><button class="btn btn-primary">Buat booking</button></form></div>@endif
+@forelse($bookings as $b)<article class="booking-item"><div class="booking-item-head"><div><strong>{{ $b->postinger?->name ?: $b->postinger?->username }}</strong><div class="booking-meta">{{ $b->schedule?->spesialis?->name ?: $b->schedule?->spesialis?->username }} · {{ $b->schedule?->available_date?->format('d M Y') }} · {{ substr((string)$b->schedule?->start_time,0,5) }}</div></div><span class="booking-status">{{ $b->status }}</span></div>@if($b->notes)<p>{{ $b->notes }}</p>@endif
+@if(in_array(auth()->user()->role,['admin','spesialis']))<form method="POST" action="{{ route('jaki.bookings.update',$b->id) }}">@csrf @method('PUT')<select name="status"><option value="confirmed">confirmed</option><option value="completed">completed</option><option value="canceled">canceled</option></select><button class="btn btn-primary">Ubah status</button></form><form method="POST" action="{{ route('jaki.bookings.destroy',$b->id) }}" onsubmit="return confirm('Hapus booking?')">@csrf @method('DELETE')<button class="btn btn-cancel">Hapus</button></form>@endif</article>@empty<p class="empty-state">Belum ada booking.</p>@endforelse
+</div>
+@endsection

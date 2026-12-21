@@ -122,3 +122,23 @@ Route::middleware('auth')->group(function () {
 Route::redirect('/dashboard', '/')->name('dashboard');
 
 require __DIR__.'/auth.php';
+// Jaki pages and session-backed actions.
+use App\Http\Controllers\Jaki\PagesController as JakiPagesController;
+use App\Http\Controllers\Api\Jaki\BookingController as JakiBookingApiController;
+use App\Http\Controllers\Api\Jaki\MessageController as JakiMessageApiController;
+use App\Http\Controllers\Api\Jaki\ScheduleController as JakiScheduleApiController;
+
+Route::middleware('auth')->prefix('jaki')->name('jaki.')->group(function () {
+    Route::get('/messages', [JakiPagesController::class, 'messages'])->name('messages.index');
+    Route::post('/messages', [JakiMessageApiController::class, 'store'])->name('messages.store');
+    Route::put('/messages/{id}', [JakiMessageApiController::class, 'update'])->name('messages.update');
+    Route::delete('/messages/{id}', [JakiMessageApiController::class, 'destroy'])->name('messages.destroy');
+    Route::get('/schedules', [JakiPagesController::class, 'schedules'])->name('schedules.index');
+    Route::post('/schedules', [JakiScheduleApiController::class, 'store'])->name('schedules.store');
+    Route::put('/schedules/{id}', [JakiScheduleApiController::class, 'update'])->name('schedules.update');
+    Route::delete('/schedules/{id}', [JakiScheduleApiController::class, 'destroy'])->name('schedules.destroy');
+    Route::get('/bookings', [JakiPagesController::class, 'bookings'])->name('bookings.index');
+    Route::post('/bookings', [JakiBookingApiController::class, 'store'])->name('bookings.store');
+    Route::put('/bookings/{id}', [JakiBookingApiController::class, 'update'])->name('bookings.update');
+    Route::delete('/bookings/{id}', [JakiBookingApiController::class, 'destroy'])->name('bookings.destroy');
+});
