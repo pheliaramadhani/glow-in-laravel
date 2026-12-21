@@ -44,4 +44,40 @@ class NotificationController extends Controller
             ->orderBy('created_at', 'desc')->limit(50)->get();
         return view('notifications.index', compact('notifs'));
     }
+    // PUT /api/notifications/{notification}/read
+    public function markRead(Request $request, Notification $notification)
+    {
+        if ($notification->user_id !== $request->user()->id) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Tidak diizinkan mengubah notifikasi ini.',
+            ], 403);
+        }
+
+        $notification->update(['is_read' => true]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Notifikasi ditandai sudah dibaca.',
+            'data' => $notification,
+        ]);
+    }
+
+    // DELETE /api/notifications/{notification}
+    public function destroy(Request $request, Notification $notification)
+    {
+        if ($notification->user_id !== $request->user()->id) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Tidak diizinkan menghapus notifikasi ini.',
+            ], 403);
+        }
+
+        $notification->delete();
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Notifikasi berhasil dihapus.',
+        ]);
+    }
 }

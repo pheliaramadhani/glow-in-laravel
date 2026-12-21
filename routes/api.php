@@ -7,6 +7,8 @@ use App\Http\Controllers\Api\PostController;
 use App\Http\Controllers\Api\ProfileController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\LikeController;
+use App\Http\Controllers\NotificationController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -28,7 +30,31 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('messages', ChatController::class);
 });
 
-// API routes handle the actual data transactions
-Route::apiResource('posts', PostController::class)
-    ->names('api.posts')
-    ->middleware('auth:sanctum');
+
+// Baca feed/detail tetap jalan (jangan dihapus kalau dipakai halaman lain)
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/posts', [PostController::class, 'index'])->name('api.posts.index');
+    Route::get('/posts/{post}', [PostController::class, 'show'])->name('api.posts.show');
+});
+
+// 3 endpoint tugasmu (Role postinger)
+Route::middleware(['auth:sanctum', 'role:postinger'])->group(function () {
+    Route::post('/posts', [PostController::class, 'store'])->name('api.posts.store');
+    Route::put('/posts/{post}', [PostController::class, 'update'])->name('api.posts.update');
+    Route::delete('/posts/{post}', [PostController::class, 'destroy'])->name('api.posts.destroy');
+});
+
+// Fase 2: Role spesialis (Reaksi/Dukungan & Notifikasi)
+Route::middleware(['auth:sanctum', 'role:spesialis'])->group(function () {
+    // Reaksi / Dukungan
+    Route::post('/posts/{post}/like', [LikeController::class, 'store']);
+    Route::put('/posts/{post}/like', [LikeController::class, 'update']);
+    Route::delete('/posts/{post}/like', [LikeController::class, 'destroy']);
+
+    // Notifikasi
+    Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::get('/notifications/realtime', [NotificationController::class, 'realtime']);
+    Route::put('/notifications/read', [NotificationController::class, 'markAllRead']);
+    Route::put('/notifications/{notification}/read', [NotificationController::class, 'markRead']);
+    Route::delete('/notifications/{notification}', [NotificationController::class, 'destroy']);
+});

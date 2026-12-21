@@ -4,100 +4,77 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Post;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class PostController extends Controller
 {
-    /**
-     * Display a listing of posts with author and comment count.
-     */
-    public function index(): JsonResponse
-    {
-        $posts = Post::with('user')
-            ->withCount('comments')
-            ->latest()
-            ->paginate(15);
-
-        return response()->json([
-            'status' => 'success',
-            'data' => $posts,
-        ]);
-    }
-
-    /**
-     * Store a newly created post for the authenticated user.
-     */
-    public function store(Request $request): JsonResponse
+    // 1. Create (POST)
+    public function store(Request $request)
     {
         $validated = $request->validate([
-            'content' => ['required', 'string', 'max:2000'],
+            'title'       => ['nullable', 'string', 'max:255'],
+            'content'     => ['required', 'string'],
+            'category_id' => ['nullable', 'integer', 'exists:categories,id'],
         ]);
 
-        $post = $request->user()->posts()->create($validated);
+        $post = Post::create([
+            'user_id'     => $request->user()->id,
+            'category_id' => $validated['category_id'] ?? null,
+            'title'       => $validated['title'] ?? null,
+            'content'     => $validated['content'],
+        ]);
 
         return response()->json([
-            'status' => 'success',
-            'message' => 'Post created successfully',
-            'data' => $post->load('user'),
+            'success' => true,
+            'message' => 'Postingan berhasil dibuat.',
+            'data'    => $post,
         ], 201);
     }
 
-    /**
-     * Display the specified post.
-     */
-    public function show(Post $post): JsonResponse
+    // 2. Update (PUT)
+    public function update(Request $request, $id)
     {
-        $post->load(['user', 'comments.user'])->loadCount('comments');
+        $post = Post::find($id);
+        if (! $post) {
+            return response()->json(['success' => false, 'message' => 'Postingan tidak ditemukan.'], 404);
+        }
 
-        return response()->json([
-            'status' => 'success',
-            'data' => $post,
-        ]);
-    }
-
-    /**
-     * Update the specified post.
-     */
-    public function update(Request $request, Post $post): JsonResponse
-    {
-        if ($request->user()->id !== $post->user_id) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Unauthorized',
-            ], 403);
+        if ((int) $post->user_id !== (int) $request->user()->id && $request->user()->role !== 'admin') {
+            return response()->json(['success' => false, 'message' => 'Tidak diizinkan mengubah postingan ini.'], 403);
         }
 
         $validated = $request->validate([
-            'content' => ['required', 'string', 'max:2000'],
+            'title'       => ['sometimes', 'nullable', 'string', 'max:255'],
+            'content'     => ['required', 'string'],
+            'category_id' => ['sometimes', 'nullable', 'integer', 'exists:categories,id'],
         ]);
 
         $post->update($validated);
 
         return response()->json([
-            'status' => 'success',
-            'message' => 'Post updated successfully',
-            'data' => $post->fresh('user'),
-        ]);
+            'success' => true,
+            'message' => 'Postingan berhasil diperbarui.',
+            'data'    => $post->fresh(),
+        ], 200);
     }
 
-    /**
-     * Remove the specified post.
-     */
-    public function destroy(Request $request, Post $post): JsonResponse
+    // 3. Delete (DELETE)
+    public function destroy(Request $request, $id)
     {
-        if ($request->user()->id !== $post->user_id) {
-            return response()->json([
-                'status' => 'error',
-                'message' => 'Unauthorized',
-            ], 403);
+        $post = Post::find($id);
+        if (! $post) {
+            return response()->json(['success' => false, 'message' => 'Postingan tidak ditemukan.'], 404);
+        }
+
+        if ((int) $post->user_id !== (int) $request->user()->id && $request->user()->role !== 'admin') {
+            return response()->json(['success' => false, 'message' => 'Tidak diizinkan menghapus postingan ini.'], 403);
         }
 
         $post->delete();
 
         return response()->json([
-            'status' => 'success',
-            'message' => 'Post deleted successfully',
-        ]);
+            'success' => true,
+            'message' => 'Postingan berhasil dihapus.',
+        ], 200);
     }
 }
