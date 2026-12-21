@@ -1,21 +1,20 @@
 <?php
 
+use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\ChatController;
 use App\Http\Controllers\Api\CommentController;
 use App\Http\Controllers\Api\FollowController;
 use App\Http\Controllers\Api\PostController;
 use App\Http\Controllers\Api\ProfileController;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\LikeController;
 use App\Http\Controllers\NotificationController;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
-
-// Authenticated user's own profile & public profiles
 Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/user', fn (Request $request) => $request->user());
+
+    // Profile & follow
     Route::get('/profile', [ProfileController::class, 'show']);
     Route::match(['put', 'patch'], '/profile', [ProfileController::class, 'update']);
     Route::delete('/profile/avatar', [ProfileController::class, 'destroyAvatar']);
@@ -25,36 +24,47 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/users/{id}/follow', [FollowController::class, 'unfollow']);
     Route::get('/users/{user:username}', [ProfileController::class, 'showUser']);
 
-    // Chat API routes
+    // Chat
     Route::get('/chat-users', [ChatController::class, 'users']);
     Route::apiResource('messages', ChatController::class);
-});
 
-
-// Baca feed/detail tetap jalan (jangan dihapus kalau dipakai halaman lain)
-Route::middleware('auth:sanctum')->group(function () {
+    // Posts read
     Route::get('/posts', [PostController::class, 'index'])->name('api.posts.index');
     Route::get('/posts/{post}', [PostController::class, 'show'])->name('api.posts.show');
+
+    // Categories read (opsional untuk semua role yang login)
+    Route::get('/categories', [CategoryController::class, 'index'])->name('api.categories.index');
+
+    // Comments API
+    Route::get('/posts/{post}/comments', [CommentController::class, 'index'])->name('api.posts.comments.index');
+    Route::post('/posts/{post}/comments', [CommentController::class, 'store'])->name('api.posts.comments.store');
+    Route::delete('/comments/{comment}', [CommentController::class, 'destroy'])->name('api.comments.destroy');
+
+    // Notifications API
+    Route::get('/notifications', [NotificationController::class, 'index']);
+    Route::get('/notifications/realtime', [NotificationController::class, 'realtime']);
+    Route::put('/notifications/read', [NotificationController::class, 'markAllRead']);
+    Route::put('/notifications/{notification}/read', [NotificationController::class, 'markRead']);
+    Route::delete('/notifications/{notification}', [NotificationController::class, 'destroy']);
 });
 
-// 3 endpoint tugasmu (Role postinger)
+// 3 endpoint wajib tugasmu (Role postinger)
 Route::middleware(['auth:sanctum', 'role:postinger'])->group(function () {
     Route::post('/posts', [PostController::class, 'store'])->name('api.posts.store');
     Route::put('/posts/{post}', [PostController::class, 'update'])->name('api.posts.update');
     Route::delete('/posts/{post}', [PostController::class, 'destroy'])->name('api.posts.destroy');
 });
 
-// Fase 2: Role spesialis (Reaksi/Dukungan & Notifikasi)
+// 3 endpoint tugas Spesialis (Reaksi / Dukungan)
 Route::middleware(['auth:sanctum', 'role:spesialis'])->group(function () {
-    // Reaksi / Dukungan
-    Route::post('/posts/{post}/like', [LikeController::class, 'store']);
-    Route::put('/posts/{post}/like', [LikeController::class, 'update']);
-    Route::delete('/posts/{post}/like', [LikeController::class, 'destroy']);
+    Route::post('/posts/{post}/like', [LikeController::class, 'store'])->name('api.posts.like.store');
+    Route::put('/posts/{post}/like', [LikeController::class, 'update'])->name('api.posts.like.update');
+    Route::delete('/posts/{post}/like', [LikeController::class, 'destroy'])->name('api.posts.like.destroy');
+});
 
-    // Notifikasi
-    Route::get('/notifications', [NotificationController::class, 'index']);
-    Route::get('/notifications/realtime', [NotificationController::class, 'realtime']);
-    Route::put('/notifications/read', [NotificationController::class, 'markAllRead']);
-    Route::put('/notifications/{notification}/read', [NotificationController::class, 'markRead']);
-    Route::delete('/notifications/{notification}', [NotificationController::class, 'destroy']);
+// 3 endpoint tugas Admin (Kategori Topik)
+Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
+    Route::post('/categories', [CategoryController::class, 'store'])->name('api.categories.store');
+    Route::put('/categories/{category}', [CategoryController::class, 'update'])->name('api.categories.update');
+    Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->name('api.categories.destroy');
 });

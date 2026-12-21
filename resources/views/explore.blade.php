@@ -49,16 +49,24 @@
                 @endif
 
                 <div class="post-divider"></div>
-                <div class="tweet-actions">
-                    <div class="item" onclick="event.preventDefault();event.stopPropagation();togglePostLike(this);" data-like-url="{{ route('posts.like', $post->id) }}">
-                        <i class="fa-{{ ($post->is_liked ?? false) ? 'solid' : 'regular' }} fa-heart {{ ($post->is_liked ?? false) ? 'text-red-500 text-error' : '' }}"></i>
-                        <span>{{ $post->likes_count ?? 0 }}</span>
+                <div class="tweet-actions" onclick="event.stopPropagation();">
+                    <div class="item post-reaction-wrap" data-post-id="{{ $post->id }}" data-like-url="{{ route('posts.like', $post->id) }}">
+                        <button type="button" class="btn-like-main" onclick="togglePostLike(this.closest('.post-reaction-wrap'), { type: 'like' });">
+                            <i class="fa-{{ ($post->is_liked ?? false) ? 'solid' : 'regular' }} fa-heart {{ ($post->is_liked ?? false) ? 'text-red-500 text-error' : '' }}"></i>
+                            <span class="like-count">{{ $post->likes_count ?? 0 }}</span>
+                        </button>
+                        <div class="reaction-picker" role="group" aria-label="Pilih reaksi">
+                            <button type="button" class="reaction-btn" onclick="togglePostLike(this.closest('.post-reaction-wrap'), { type: 'like', mode: 'set' });">Like</button>
+                            <button type="button" class="reaction-btn" onclick="togglePostLike(this.closest('.post-reaction-wrap'), { type: 'support', mode: 'set' });">Support</button>
+                            <button type="button" class="reaction-btn" onclick="togglePostLike(this.closest('.post-reaction-wrap'), { type: 'insightful', mode: 'set' });">Insightful</button>
+                            <button type="button" class="reaction-btn reaction-clear" onclick="togglePostLike(this.closest('.post-reaction-wrap'), { action: 'remove' });">Hapus</button>
+                        </div>
                     </div>
-                    <div class="item" onclick="event.stopPropagation();window.location.href='{{ route('posts.show', $post->id) }}';">
+                    <div class="item" onclick="window.location.href='{{ route('posts.show', $post->id) }}';">
                         <i class="fa-regular fa-comment"></i>
                         <span>{{ $post->comments_count ?? 0 }}</span>
                     </div>
-                    <div class="item" onclick="event.stopPropagation();">
+                    <div class="item">
                         <i class="fa-solid fa-share-nodes"></i>
                         <span>0</span>
                     </div>

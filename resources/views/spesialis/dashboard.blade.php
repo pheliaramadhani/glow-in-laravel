@@ -107,6 +107,20 @@
                     <p>View and manage appointments</p>
                 </div>
             </a>
+            <a href="{{ route('home', ['feed_view' => 1]) }}" class="action-card">
+                <i class="fa-solid fa-heart-circle-plus"></i>
+                <div>
+                    <h4>Feed &amp; Reactions</h4>
+                    <p>Browse posts and react to community stories</p>
+                </div>
+            </a>
+            <a href="{{ route('explore') }}" class="action-card">
+                <i class="fa-solid fa-compass"></i>
+                <div>
+                    <h4>Explore Topics</h4>
+                    <p>Filter posts by category</p>
+                </div>
+            </a>
         </div>
     </section>
 

@@ -3,54 +3,29 @@
 namespace App\Http\Controllers;
 
 use App\Models\Notification;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class NotificationController extends Controller
 {
-    public function index(Request $request)
+    public function markAllRead(Request $request): JsonResponse
     {
-        $notifs = Notification::with('actor')->where('user_id', $request->user()->id)
-            ->orderBy('created_at', 'desc')->limit(50)->get();
-        return response()->json($notifs);
-    }
+        Notification::where('user_id', $request->user()->id)
+            ->where('is_read', false)
+            ->update(['is_read' => true]);
 
-    public function realtime(Request $request)
-    {
-        $count = Notification::where('user_id', $request->user()->id)->where('is_read', false)->count();
-        $latest = Notification::with('actor')->where('user_id', $request->user()->id)
-            ->where('is_read', false)->orderBy('id', 'desc')->first();
         return response()->json([
-            'unread_count' => $count,
-            'latest' => $latest ? ['id' => $latest->id, 'type' => $latest->type,
-                'username' => $latest->actor?->username, 'name' => $latest->actor?->name,
-                'profile_pic' => $latest->actor?->profile_pic] : null,
+            'success' => true,
+            'message' => 'Semua notifikasi ditandai sudah dibaca.',
         ]);
     }
 
-    public function markAllRead(Request $request)
+    public function markRead(Request $request, Notification $notification): JsonResponse
     {
-        Notification::where('user_id', $request->user()->id)->update(['is_read' => true]);
-
-        if ($request->expectsJson()) {
-            return response()->json(['success' => true]);
-        }
-
-        return back()->with('success', 'Semua notifikasi ditandai dibaca.');
-    }
-
-    public function page(Request $request)
-    {
-        $notifs = Notification::with('actor')->where('user_id', $request->user()->id)
-            ->orderBy('created_at', 'desc')->limit(50)->get();
-        return view('notifications.index', compact('notifs'));
-    }
-    // PUT /api/notifications/{notification}/read
-    public function markRead(Request $request, Notification $notification)
-    {
-        if ($notification->user_id !== $request->user()->id) {
+        if ((int) $notification->user_id !== (int) $request->user()->id) {
             return response()->json([
                 'success' => false,
-                'message' => 'Tidak diizinkan mengubah notifikasi ini.',
+                'message' => 'Tidak diizinkan mengakses notifikasi ini.',
             ], 403);
         }
 
@@ -59,14 +34,13 @@ class NotificationController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Notifikasi ditandai sudah dibaca.',
-            'data' => $notification,
+            'data'    => $notification->fresh(),
         ]);
     }
 
-    // DELETE /api/notifications/{notification}
-    public function destroy(Request $request, Notification $notification)
+    public function destroy(Request $request, Notification $notification): JsonResponse
     {
-        if ($notification->user_id !== $request->user()->id) {
+        if ((int) $notification->user_id !== (int) $request->user()->id) {
             return response()->json([
                 'success' => false,
                 'message' => 'Tidak diizinkan menghapus notifikasi ini.',

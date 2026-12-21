@@ -6,11 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class Category extends Model
 {
-    protected $fillable = ['name', 'description'];
-    public $timestamps = false;
+    public const UPDATED_AT = null;
 
-    public function posts()
-    {
-        return $this->hasMany(Post::class, 'category_id');
-    }
+    protected $fillable = [
+        'name',
+        'description',
+    ];
 }

@@ -2,105 +2,94 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Category;
 use App\Models\Post;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\File;
 
 class PostController extends Controller
 {
-    public function create()
+    public function show(Request $request, $post)
     {
-        $categories = Category::orderBy('name')->get();
-        $images = $this->getImageList();
-        return view('posts.create', compact('categories', 'images'));
-    }
+        $postModel = Post::with(['user', 'comments.user', 'likes'])
+            ->withCount(['comments', 'likes'])
+            ->findOrFail($post);
 
-    public function store(Request $request)
-    {
-        $validated = $request->validate([
-            'content' => ['required', 'string', 'max:10000'],
-            'category_id' => ['nullable', 'exists:categories,id'],
-            'image' => ['nullable', 'string', 'max:255'],
-            'is_anonymous' => ['boolean'],
-        ]);
-        $request->user()->posts()->create([
-            'category_id' => $validated['category_id'] ?? null,
-            'content' => $validated['content'],
-            'image' => $validated['image'] ?? null,
-            'is_anonymous' => $request->boolean('is_anonymous'),
-        ]);
-        return redirect()->route('home')->with('status', 'Post created');
-    }
-
-    public function show(Post $post)
-    {
-        $post->load(['user', 'category', 'comments.user'])->loadCount(['comments', 'likes']);
-        $user = request()->user();
-        $post->is_liked = $post->likes()->where('user_id', $user->id)->exists();
-
-        // Samarkan identitas untuk post/akun anonim (sesuai PHP Native).
-        if ($post->is_anonymous || ($post->user && $post->user->is_anonymous)) {
-            $post->displayName = $post->user_id === $user->id ? 'Anonim (Anda)' : 'Anonim';
-            $post->displayPic = 'https://ui-avatars.com/api/?name=Anonim&background=4b5563&color=ffffff';
-        } else {
-            $post->displayName = $post->user?->name ?: ($post->user?->username ?: 'User');
-            $post->displayPic = $post->user?->profile_pic ?: 'https://ui-avatars.com/api/?name=' . urlencode($post->displayName) . '&background=ff6b00&color=ffffff';
+        if (view()->exists('posts.show')) {
+            return view('posts.show', ['post' => $postModel]);
         }
 
-        return view('comments.detail', compact('post'));
-    }
-
-    public function edit(Post $post)
-    {
-        abort_unless(auth()->id() === $post->user_id || auth()->user()->isAdmin(), 403);
-        $categories = Category::orderBy('name')->get();
-        $images = $this->getImageList();
-        return view('posts.edit', compact('post', 'categories', 'images'));
-    }
-
-    public function update(Request $request, Post $post)
-    {
-        abort_unless(auth()->id() === $post->user_id || auth()->user()->isAdmin(), 403);
-        $validated = $request->validate([
-            'content' => ['required', 'string', 'max:10000'],
-            'category_id' => ['nullable', 'exists:categories,id'],
-            'image' => ['nullable', 'string', 'max:255'],
-            'is_anonymous' => ['boolean'],
-        ]);
-        $post->update([
-            'category_id' => $validated['category_id'] ?? null,
-            'content' => $validated['content'],
-            'image' => $validated['image'] ?? null,
-            'is_anonymous' => $request->boolean('is_anonymous'),
-        ]);
-        return redirect()->route('posts.show', $post)->with('status', 'Post updated');
-    }
-
-    public function destroy(Post $post)
-    {
-        abort_unless(auth()->id() === $post->user_id || auth()->user()->isAdmin(), 403);
-        $post->delete();
-        return redirect()->route('home')->with('status', 'Post deleted');
-    }
-
-    public function listImages()
-    {
-        return response()->json($this->getImageList());
-    }
-
-    private function getImageList(): array
-    {
-        $dir = public_path('assets/IMG');
-        if (!File::isDirectory($dir)) return [];
-        $files = File::files($dir);
-        $images = [];
-        foreach ($files as $f) {
-            $ext = strtolower($f->getExtension());
-            if (in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp'])) {
-                $images[] = asset('assets/IMG/' . $f->getFilename());
-            }
+        if (view()->exists('comments.detail')) {
+            return view('comments.detail', ['post' => $postModel]);
         }
-        return $images;
+
+        $posts = Post::with(['user', 'likes'])
+            ->withCount(['comments', 'likes'])
+            ->latest()
+            ->get();
+
+        return view('home', [
+            'post'  => $postModel,
+            'posts' => $posts,
+        ]);
+    }
+
+    public function edit(Request $request, $post)
+    {
+        $postModel = Post::findOrFail($post);
+
+        $user = $request->user();
+        if ((int) $postModel->user_id !== (int) $user->id && ($user->role ?? null) !== 'admin') {
+            abort(403, 'Tidak diizinkan mengedit postingan ini.');
+        }
+
+        if (view()->exists('posts.edit')) {
+            return view('posts.edit', ['post' => $postModel]);
+        }
+
+        $posts = Post::with(['user', 'likes'])
+            ->withCount(['comments', 'likes'])
+            ->latest()
+            ->get();
+
+        return view('home', [
+            'posts'       => $posts,
+            'editingPost' => $postModel,
+        ]);
+    }
+
+    public function update(Request $request, $post)
+    {
+        $postModel = Post::findOrFail($post);
+
+        $user = $request->user();
+        if ((int) $postModel->user_id !== (int) $user->id && ($user->role ?? null) !== 'admin') {
+            abort(403, 'Tidak diizinkan mengubah postingan ini.');
+        }
+
+        $validated = $request->validate([
+            'title'       => ['nullable', 'string', 'max:255'],
+            'content'     => ['required', 'string'],
+            'category_id' => ['nullable', 'integer', 'exists:categories,id'],
+        ]);
+
+        $postModel->update($validated);
+
+        return redirect()
+            ->route('posts.show', $postModel->id)
+            ->with('success', 'Postingan berhasil diperbarui.');
+    }
+
+    public function destroy(Request $request, $post)
+    {
+        $postModel = Post::findOrFail($post);
+
+        $user = $request->user();
+        if ((int) $postModel->user_id !== (int) $user->id && ($user->role ?? null) !== 'admin') {
+            abort(403, 'Tidak diizinkan menghapus postingan ini.');
+        }
+
+        $postModel->delete();
+
+        return redirect('/')
+            ->with('success', 'Postingan berhasil dihapus.');
     }
 }

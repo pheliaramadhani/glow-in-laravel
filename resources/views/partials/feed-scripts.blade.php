@@ -1,50 +1,41 @@
 <script>
-    async function toggleFeedFollow(button) {
-        const isFollowing = button.dataset.following === '1';
-        const url = isFollowing ? button.dataset.unfollowUrl : button.dataset.followUrl;
+window.togglePostLike = async function (el, payload = {}) {
+    if (!el) return;
+    const wrap = el.classList?.contains('post-reaction-wrap') ? el : (el.closest('.post-reaction-wrap') || el);
+    const url = wrap.dataset.likeUrl;
+    if (!url) return;
 
-        try {
-            const response = await fetch(url, {
-                method: isFollowing ? 'DELETE' : 'POST',
-                credentials: 'same-origin',
-                headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-                },
-            });
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
 
-            if (!response.ok) return;
+    const res = await fetch(url, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': csrf,
+        },
+        body: JSON.stringify(payload),
+    });
 
-            button.dataset.following = isFollowing ? '0' : '1';
-            button.classList.toggle('following', !isFollowing);
-            button.textContent = isFollowing ? 'Follow' : 'Following';
-        } catch (err) {
-            console.error(err);
-        }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.success) return;
+
+    const icon = wrap.querySelector('.fa-heart');
+    const countEl = wrap.querySelector('.like-count') || wrap.querySelector('span');
+
+    if (icon) {
+        icon.classList.toggle('fa-solid', Boolean(data.liked));
+        icon.classList.toggle('fa-regular', !data.liked);
+        icon.classList.toggle('text-red-500', Boolean(data.liked));
+        icon.classList.toggle('text-error', Boolean(data.liked));
     }
-
-    async function togglePostLike(item) {
-        try {
-            const response = await fetch(item.dataset.likeUrl, {
-                method: 'POST',
-                headers: {
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-                },
-            });
-
-            if (!response.ok) return;
-
-            const data = await response.json();
-            const icon = item.querySelector('i');
-            const count = item.querySelector('span');
-
-            count.textContent = data.count;
-            icon.classList.toggle('fa-solid', data.liked);
-            icon.classList.toggle('fa-regular', !data.liked);
-            icon.classList.toggle('text-red-500', data.liked);
-            icon.classList.toggle('text-error', data.liked);
-        } catch (err) {
-            console.error(err);
-        }
+    if (countEl && typeof data.count !== 'undefined') {
+        countEl.textContent = data.count;
     }
+    if (data.reaction_type) {
+        wrap.dataset.currentReaction = data.reaction_type;
+    } else {
+        delete wrap.dataset.currentReaction;
+    }
+};
 </script>
