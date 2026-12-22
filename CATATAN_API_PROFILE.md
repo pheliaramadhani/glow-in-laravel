@@ -2454,3 +2454,26 @@ di `routes/api.php` dalam grup `auth:sanctum`.
 
 Catatan: endpoint ini berbeda dari `DELETE /api/profile/avatar` (hanya hapus foto)
 dan `DELETE /profile` (web, hapus akun via session).
+
+---
+
+## Tambahan: Status Follow & Hapus Follower (API)
+
+### C. GET `/api/users/{id}/follow/status` — Cek status follow
+
+- Method/URL: `GET /api/users/{id}/follow/status`.
+- Controller: `Api\FollowController@followStatus`.
+- Logic: cek apakah user login sudah follow target (`is_following`) dan apakah
+  target sudah follow user login (`is_followed_by`), lalu `is_mutual`.
+- Response 200: `{ "success": true, "data": { "user_id", "is_following",
+  "is_followed_by", "is_mutual" } }`.
+- Status: 200 sukses, 401 tanpa token, 404 user tidak ditemukan.
+
+### D. DELETE `/api/users/{id}/follower` — Hapus follower dari sisi Anda
+
+- Method/URL: `DELETE /api/users/{id}/follower`.
+- Controller: `Api\FollowController@removeFollower`.
+- Logic: hapus relasi follow di mana target adalah follower dan user login adalah
+  yang diikuti (`follower_id = target`, `following_id = me`).
+- Response 200: `{ "success": true, "message": "Follower removed successfully" }`.
+- Status: 200 sukses, 401 tanpa token, 404 relasi tidak ditemukan.

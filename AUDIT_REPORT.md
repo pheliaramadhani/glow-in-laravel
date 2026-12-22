@@ -71,7 +71,8 @@ MariaDB 10.4. Migrasi berikut ditulis ulang memakai raw SQL
 - Web: halaman profil publik, edit profil, followers, following, follow/unfollow.
 - API (Sanctum): `GET/PUT/PATCH /api/profile`, `DELETE /api/profile/avatar`,
   `GET /api/profile/followers`, `GET /api/profile/following`,
-  `POST/DELETE /api/users/{id}/follow`, `GET /api/users/{user:username}`.
+  `POST/DELETE /api/users/{id}/follow`, `GET /api/users/{id}/follow/status`,
+  `DELETE /api/users/{id}/follower`, `GET /api/users/{user:username}`.
 
 ### 3.2 File utama
 
