@@ -2423,3 +2423,34 @@ dihapus setelah dokumentasi selesai.
   `404`.
 - Kolom sensitif (`password`, `remember_token`, `api_key`) tidak pernah muncul
   di response JSON.
+
+---
+
+## Tambahan: Endpoint Avatar Upload & Hapus Akun (API)
+
+Endpoint berikut ditambahkan pada `Api\ProfileController` (branch main) dan terdaftar
+di `routes/api.php` dalam grup `auth:sanctum`.
+
+### A. POST `/api/profile/avatar` — Upload avatar baru (multipart)
+
+- Method/URL: `POST /api/profile/avatar`.
+- Body: form-data, field `avatar` (file gambar, max 2048 KB).
+- Controller: `Api\ProfileController@uploadAvatar`.
+- Logic: validasi file gambar, simpan ke `public/avatars/` dengan nama
+  `avatar_{user_id}_{timestamp}.{ext}`, set `profile_pic = /avatars/{filename}`,
+  hapus file avatar lama (jika lokal) lewat `deleteLocalAvatarFile()`.
+- Response 200: `{ "message": "Avatar uploaded successfully", "data": {...} }`.
+- Status: 200 sukses, 401 tanpa token, 422 validasi gagal.
+
+### B. DELETE `/api/profile` — Hapus akun user yang login
+
+- Method/URL: `DELETE /api/profile`.
+- Body JSON: `{ "password": "password-saat-ini" }`.
+- Controller: `Api\ProfileController@destroyAccount`.
+- Logic: validasi password saat ini (`current_password`), hapus semua token Sanctum
+  (`$user->tokens()->delete()`), lalu hapus user (`$user->delete()`).
+- Response 200: `{ "message": "Account deleted successfully." }`.
+- Status: 200 sukses, 401 tanpa token, 422 password salah.
+
+Catatan: endpoint ini berbeda dari `DELETE /api/profile/avatar` (hanya hapus foto)
+dan `DELETE /profile` (web, hapus akun via session).

@@ -225,6 +225,47 @@ MariaDB 10.4. Migrasi berikut ditulis ulang memakai raw SQL
 3. Tambahkan test untuk endpoint chat dan booking (saat ini hanya BookingFlowTest).
 4. Pertimbangkan optimasi N+1 pada `follows/index.blade.php` (query per baris).
 
+## 10. Alur MVC (Flow) Aplikasi
+
+Route → Middleware (auth/role) → Controller → Model (Eloquent) → Database → Controller mengembalikan View/JSON.
+
+### 10.1 Postingan (web)
+- `GET /posts/create` → `PostController@create` (form + kategori + gambar).
+- `POST /posts` → `PostController@store` (validasi, simpan `posts`, redirect home).
+- `GET /posts/{post}` → `PostController@show` (load post, komentar, likes, samarkan anonim).
+- `GET/PUT/DELETE /posts/{post}` → `edit/update/destroy` (cek pemilik atau admin).
+
+### 10.2 Postingan (API, role postinger)
+- `GET /api/posts` → `Api\PostController@index` (daftar paginasi).
+- `GET /api/posts/{post}` → `show`.
+- `POST/PUT/DELETE /api/posts` → `store/update/destroy` (cek pemilik atau admin).
+
+### 10.3 Komentar
+- Web: detail post memuat `comments.user`.
+- API: `GET/POST /api/posts/{post}/comments` → `Api\CommentController@index/store`.
+- `DELETE /api/comments/{comment}` → `destroy` (cek pemilik/admin). Store membuat notifikasi ke pemilik post.
+
+### 10.4 Like/Reaksi (API, role spesialis)
+- `POST/PUT/DELETE /api/posts/{post}/like` → `LikeController@store/update/destroy` (buat/ubah/hapus like, buat notifikasi ke pemilik post).
+
+### 10.5 Profile & Follow
+- Web: `ProfileController@show` (profil publik, post anonim disembunyikan untuk non-pemilik); `followers()/following()` (daftar via relasi `User`).
+- Follow: `ProfileController@follow/unfollow` (attach/detach relasi `following`, buat notifikasi follow).
+- API: `Api\ProfileController` dan `Api\FollowController` (Sanctum) untuk profil, followers, following, follow, unfollow, upload avatar, hapus akun.
+
+### 10.6 Booking Jadwal
+- Spesialis buat jadwal: `ScheduleController@store` (validasi waktu, cek bentrok).
+- Postinger booking: `BookingController@store` (transaksi DB + lock, buat booking pending, jadwal jadi held).
+- Spesialis accept/reject/complete; postinger bayar (simulasi) atau batal.
+- `BookingPolicy::expirePendingBookings()` membersihkan yang kedaluwarsa.
+
+### 10.7 Chat
+- Web: `ChatController` (kontak, pesan, kirim/edit/hapus, hanya kontak yang diikuti/booking terbayar).
+- API: `Api\ChatController` (Sanctum).
+
+### 10.8 Admin
+- `AdminController` (dashboard, laporan, hapus konten), `Admin\CategoryController` (CRUD kategori web + API).
+
 ---
 Laporan ini dibuat berdasarkan kode aktual pada branch `postingan`. Tidak ada
 commit, push, merge, atau perubahan destructive database yang dilakukan selain
