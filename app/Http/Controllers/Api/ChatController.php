@@ -58,6 +58,11 @@ class ChatController extends Controller
     public function show($id)
     {
         $message = Message::findOrFail($id);
+
+        if ($message->sender_id !== Auth::id() && $message->receiver_id !== Auth::id()) {
+            return response()->json(['status' => 'error', 'message' => 'Tidak diizinkan mengakses pesan ini.'], 403);
+        }
+
         return response()->json(['status' => 'success', 'data' => $message]);
     }
 

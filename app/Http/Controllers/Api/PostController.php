@@ -4,30 +4,64 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\Post;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class PostController extends Controller
 {
+    /**
+     * Display a listing of posts.
+     */
+    public function index(Request $request): JsonResponse
+    {
+        $posts = Post::with('user')
+            ->with('category')
+            ->withCount(['comments', 'likes'])
+            ->latest()
+            ->paginate(15);
+
+        return response()->json([
+            'success' => true,
+            'data'    => $posts,
+        ]);
+    }
+
+    /**
+     * Display the specified post.
+     */
+    public function show(Post $post): JsonResponse
+    {
+        $post->load(['user', 'category', 'comments.user'])
+            ->loadCount(['comments', 'likes']);
+
+        return response()->json([
+            'success' => true,
+            'data'    => $post,
+        ]);
+    }
+
     // 1. Create (POST)
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'title'       => ['nullable', 'string', 'max:255'],
             'content'     => ['required', 'string'],
             'category_id' => ['nullable', 'integer', 'exists:categories,id'],
+            'image'       => ['nullable', 'string', 'max:255'],
+            'is_anonymous'=> ['sometimes', 'boolean'],
         ]);
 
         $post = Post::create([
-            'user_id'     => $request->user()->id,
-            'category_id' => $validated['category_id'] ?? null,
-            'title'       => $validated['title'] ?? null,
-            'content'     => $validated['content'],
+            'user_id'      => $request->user()->id,
+            'category_id'  => $validated['category_id'] ?? null,
+            'content'      => $validated['content'],
+            'image'        => $validated['image'] ?? null,
+            'is_anonymous' => $validated['is_anonymous'] ?? false,
         ]);
 
         return response()->json([
             'success' => true,
             'message' => 'Postingan berhasil dibuat.',
-            'data'    => $post,
+            'data'    => $post->load('user'),
         ], 201);
     }
 
@@ -44,9 +78,10 @@ class PostController extends Controller
         }
 
         $validated = $request->validate([
-            'title'       => ['sometimes', 'nullable', 'string', 'max:255'],
-            'content'     => ['required', 'string'],
+            'content'     => ['sometimes', 'required', 'string'],
             'category_id' => ['sometimes', 'nullable', 'integer', 'exists:categories,id'],
+            'image'       => ['sometimes', 'nullable', 'string', 'max:255'],
+            'is_anonymous'=> ['sometimes', 'boolean'],
         ]);
 
         $post->update($validated);
