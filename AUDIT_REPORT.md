@@ -270,6 +270,8 @@ Route → Middleware (auth/role) → Controller → Model (Eloquent) → Databas
 
 ### 11.1 Profile, Followers & Following (pekerjaan sendiri)
 
+Catatan: file-file ini menangani profil publik, edit profil, followers/following, follow/unfollow (web + API) dan dokumentasi endpoint API profile.
+
 - `app/Http/Controllers/ProfileController.php`
 - `app/Http/Controllers/Api/ProfileController.php`
 - `app/Http/Controllers/Api/FollowController.php`
@@ -285,6 +287,8 @@ Route → Middleware (auth/role) → Controller → Model (Eloquent) → Databas
 
 ### 11.2 Comment (pekerjaan Rafi)
 
+Catatan: file-file ini menangani thread komentar pada post (API) dan halaman detail komentar (web).
+
 - `app/Http/Controllers/Api/CommentController.php`
 - `app/Models/Comment.php`
 - `resources/views/comments/detail.blade.php`
@@ -292,6 +296,8 @@ Route → Middleware (auth/role) → Controller → Model (Eloquent) → Databas
 - `tests/Feature/CommentFrontendTest.php`
 
 ### 11.3 Postingan (pekerjaan Alvin, branch `postingan`)
+
+Catatan: file-file ini menangani pembuatan/edit/hapus post, feed home/explore, dan API post (role postinger).
 
 - `app/Http/Controllers/PostController.php`
 - `app/Http/Controllers/Api/PostController.php`
@@ -305,6 +311,8 @@ Route → Middleware (auth/role) → Controller → Model (Eloquent) → Databas
 - `tests/Feature/GlowinBehaviorTest.php`
 
 ### 11.4 Endpoint Spesialis/Admin/Postinger (pekerjaan Jaki, branch `endpointjaki`)
+
+Catatan: file-file ini menangani jadwal, booking, chat, admin kategori/laporan, dan model terkait.
 
 - `app/Http/Controllers/SpecialistController.php`
 - `app/Http/Controllers/BookingController.php`
@@ -331,6 +339,8 @@ Route → Middleware (auth/role) → Controller → Model (Eloquent) → Databas
 - `tests/Feature/BookingFlowTest.php`
 
 ### 11.5 Perbaikan audit (bersama, di branch `postingan`)
+
+Catatan: file-file ini adalah perbaikan bug controller, migrasi, dan resolusi merge yang dilakukan saat audit.
 
 - `app/Http/Controllers/Api/PostController.php` (index/show)
 - `app/Http/Controllers/NotificationController.php` (index/realtime/page)
