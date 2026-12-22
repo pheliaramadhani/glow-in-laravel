@@ -27,6 +27,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/profile/following', [FollowController::class, 'following']);
     Route::post('/users/{id}/follow', [FollowController::class, 'follow']);
     Route::delete('/users/{id}/follow', [FollowController::class, 'unfollow']);
+    Route::get('/users/{id}/follow/status', [FollowController::class, 'followStatus']);
+    Route::delete('/users/{id}/follower', [FollowController::class, 'removeFollower']);
     Route::get('/users/{user:username}', [ProfileController::class, 'showUser']);
 
     // Chat

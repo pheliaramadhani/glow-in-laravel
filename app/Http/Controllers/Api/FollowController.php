@@ -156,6 +156,68 @@ class FollowController extends Controller
     }
 
     /**
+     * Cek status follow antara user login dan target.
+     *
+     * GET /api/users/{id}/follow/status
+     */
+    public function followStatus(Request $request, string $id): JsonResponse
+    {
+        $target = User::query()->find($id);
+
+        if (! $target) {
+            return $this->error('User not found', 404);
+        }
+
+        $me = (int) $request->user()->id;
+        $targetId = (int) $target->id;
+
+        $iFollow = Follow::query()
+            ->where('follower_id', $me)
+            ->where('following_id', $targetId)
+            ->exists();
+
+        $followsMe = Follow::query()
+            ->where('follower_id', $targetId)
+            ->where('following_id', $me)
+            ->exists();
+
+        return $this->success('Follow status retrieved successfully', [
+            'user_id' => $targetId,
+            'is_following' => $iFollow,
+            'is_followed_by' => $followsMe,
+            'is_mutual' => $iFollow && $followsMe,
+        ]);
+    }
+
+    /**
+     * Hapus follower dari sisi user yang login (target berhenti mengikuti Anda).
+     *
+     * DELETE /api/users/{id}/follower
+     */
+    public function removeFollower(Request $request, string $id): JsonResponse
+    {
+        $target = User::query()->find($id);
+
+        if (! $target) {
+            return $this->error('User not found', 404);
+        }
+
+        $me = (int) $request->user()->id;
+        $targetId = (int) $target->id;
+
+        $deleted = Follow::query()
+            ->where('follower_id', $targetId)
+            ->where('following_id', $me)
+            ->delete();
+
+        if ($deleted === 0) {
+            return $this->error('Follower relation not found', 404);
+        }
+
+        return $this->success('Follower removed successfully');
+    }
+
+    /**
      * Detail satu relasi follow berdasarkan id baris follows.
      *
      * GET /api/follows/{id}
