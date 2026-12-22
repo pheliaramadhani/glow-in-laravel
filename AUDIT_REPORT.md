@@ -266,8 +266,89 @@ Route → Middleware (auth/role) → Controller → Model (Eloquent) → Databas
 ### 10.8 Admin
 - `AdminController` (dashboard, laporan, hapus konten), `Admin\CategoryController` (CRUD kategori web + API).
 
+## 11. Daftar File per Anggota (untuk upload sesuai pengerjaan)
+
+### 11.1 Profile, Followers & Following (pekerjaan sendiri)
+
+- `app/Http/Controllers/ProfileController.php`
+- `app/Http/Controllers/Api/ProfileController.php`
+- `app/Http/Controllers/Api/FollowController.php`
+- `app/Models/User.php`
+- `app/Models/Follow.php`
+- `resources/views/profile/show.blade.php`
+- `resources/views/profile/edit.blade.php`
+- `resources/views/follows/index.blade.php`
+- `routes/web.php`
+- `routes/api.php`
+- `tests/Feature/ProfileTest.php`
+- `CATATAN_API_PROFILE.md`
+
+### 11.2 Comment (pekerjaan Rafi)
+
+- `app/Http/Controllers/Api/CommentController.php`
+- `app/Models/Comment.php`
+- `resources/views/comments/detail.blade.php`
+- `tests/Feature/Api/CommentApiTest.php`
+- `tests/Feature/CommentFrontendTest.php`
+
+### 11.3 Postingan (pekerjaan Alvin, branch `postingan`)
+
+- `app/Http/Controllers/PostController.php`
+- `app/Http/Controllers/Api/PostController.php`
+- `app/Models/Post.php`
+- `resources/views/posts/create.blade.php`
+- `resources/views/posts/edit.blade.php`
+- `resources/views/home.blade.php`
+- `resources/views/explore.blade.php`
+- `resources/views/partials/feed-scripts.blade.php`
+- `app/Http/Controllers/HomeController.php`
+- `tests/Feature/GlowinBehaviorTest.php`
+
+### 11.4 Endpoint Spesialis/Admin/Postinger (pekerjaan Jaki, branch `endpointjaki`)
+
+- `app/Http/Controllers/SpecialistController.php`
+- `app/Http/Controllers/BookingController.php`
+- `app/Http/Controllers/ScheduleController.php`
+- `app/Http/Controllers/AdminController.php`
+- `app/Http/Controllers/Admin/CategoryController.php`
+- `app/Http/Controllers/Api/CategoryController.php`
+- `app/Http/Controllers/ChatController.php`
+- `app/Http/Controllers/Api/ChatController.php`
+- `app/Services/BookingPolicy.php`
+- `app/Models/Booking.php`
+- `app/Models/Schedule.php`
+- `app/Models/Message.php`
+- `app/Models/Report.php`
+- `app/Models/Category.php`
+- `app/Models/Specialty.php`
+- `resources/views/spesialis/*`
+- `resources/views/admin/*`
+- `resources/views/bookings/*`
+- `resources/views/my-bookings.blade.php`
+- `resources/views/schedules/*`
+- `resources/views/specialists/*`
+- `resources/views/chat/*`
+- `tests/Feature/BookingFlowTest.php`
+
+### 11.5 Perbaikan audit (bersama, di branch `postingan`)
+
+- `app/Http/Controllers/Api/PostController.php` (index/show)
+- `app/Http/Controllers/NotificationController.php` (index/realtime/page)
+- `app/Http/Controllers/PostController.php` (create/store/listImages)
+- `app/Http/Controllers/Api/ChatController.php` (cek pemilik di show)
+- `database/migrations/2026_12_19_200100_create_glowin_missing_tables.php`
+- `database/migrations/2026_12_21_014111_create_personal_access_tokens_table.php`
+- `database/migrations/2026_12_21_015858_add_payment_deadline_to_bookings_table.php`
+- `database/migrations/2026_12_21_160417_add_price_amount_and_timestamps_to_schedules_table.php`
+- `database/migrations/2026_12_22_020000_add_reaction_type_to_likes_table.php`
+- `routes/api.php` (resolusi merge)
+
 ---
 Laporan ini dibuat berdasarkan kode aktual pada branch `postingan`. Tidak ada
+commit, push, merge, atau perubahan destructive database yang dilakukan selain
+perbaikan yang tercantum. Branch aktif tetap `postingan`; file tidak terlacak
+(`.postman/`, `postman/`) dipertahankan.
+ Tidak ada
 commit, push, merge, atau perubahan destructive database yang dilakukan selain
 perbaikan yang tercantum. Branch aktif tetap `postingan`; file tidak terlacak
 (`.postman/`, `postman/`) dipertahankan.
