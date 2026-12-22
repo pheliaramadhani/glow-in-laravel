@@ -9,7 +9,7 @@ class Like extends Model
 {
     public $timestamps = false;
 
-    protected $fillable = ['user_id', 'post_id'];
+    protected $fillable = ['user_id', 'post_id', 'reaction_type'];
 
     public function user(): BelongsTo
     {

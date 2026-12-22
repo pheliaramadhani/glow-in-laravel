@@ -37,6 +37,13 @@
                 <p>View and process user reports</p>
             </div>
         </a>
+        <a href="{{ route('admin.categories.index') }}" class="action-card">
+            <i class="fa-solid fa-tags"></i>
+            <div>
+                <h4>Manage Categories</h4>
+                <p>Create, edit, and delete topic categories</p>
+            </div>
+        </a>
     </div>
 </div>
 @endsection

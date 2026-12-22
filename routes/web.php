@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\ChatController;
@@ -26,6 +27,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/notifications/realtime', [NotificationController::class, 'realtime'])->name('notifications.realtime');
         Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
         Route::put('/notifications/read', [NotificationController::class, 'markAllRead'])->name('notifications.read');
+        Route::delete('/notifications/{id}', [NotificationController::class, 'destroy'])->name('notifications.destroy');
         Route::get('/leaderboard', [LeaderboardController::class, 'index'])->name('leaderboard');
         Route::get('/images', [PostController::class, 'listImages'])->name('images');
         Route::get('/users', [HomeController::class, 'searchUsers'])->name('users');
@@ -40,16 +42,17 @@ Route::middleware('auth')->group(function () {
         Route::put('/posts/{post}', [PostController::class, 'update'])->name('posts.update');
         Route::delete('/posts/{post}', [PostController::class, 'destroy'])->name('posts.destroy');
 
-        // Like
-        Route::post('/posts/{post}/like', [LikeController::class, 'toggle'])->name('posts.like');
-
         // Specialists & Bookings (postinger only)
         Route::get('/specialists', [SpecialistController::class, 'index'])->name('specialists');
         Route::get('/my-bookings', [BookingController::class, 'myBookings'])->name('my-bookings');
         Route::post('/bookings', [BookingController::class, 'store'])->name('bookings.store');
         Route::put('/bookings/{id}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');
         Route::put('/bookings/{id}/pay', [BookingController::class, 'simulatePayment'])->name('bookings.pay');
+    });
 
+    // === Reactions / Like (postinger & spesialis) ===
+    Route::middleware('role:postinger,spesialis')->group(function () {
+        Route::post('/posts/{post}/like', [LikeController::class, 'toggle'])->name('posts.like');
     });
 
     // Report (all authenticated roles, same as PHP Native pages/report.php)
@@ -72,7 +75,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/detail', function (Request $request) {
         $postId = $request->query('id', $request->query('post_id', 1));
         $post = Post::with(['user', 'comments.user'])->withCount(['comments', 'likes'])->find($postId);
-        if (! $post) { abort(404); }
+        if (! $post) {
+            abort(404);
+        }
+
         return view('comments.detail', compact('post'));
     })->name('detail');
 
@@ -116,6 +122,10 @@ Route::middleware('auth')->group(function () {
         Route::put('/reports/{id}', [AdminController::class, 'updateReport'])->name('reports.update');
         Route::delete('/reports/{id}', [AdminController::class, 'destroyReport'])->name('reports.destroy');
         Route::delete('/reports/{id}/content', [AdminController::class, 'destroyReportedContent'])->name('reports.destroy-content');
+
+        // Category management (Web CRUD)
+        Route::resource('categories', AdminCategoryController::class)
+            ->except(['create', 'show', 'edit']);
     });
 });
 

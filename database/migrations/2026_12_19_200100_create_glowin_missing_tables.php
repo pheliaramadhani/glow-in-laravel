@@ -37,6 +37,7 @@ return new class extends Migration
                 $table->integer('id', true);
                 $table->integer('user_id');
                 $table->integer('post_id');
+                $table->string('reaction_type', 30)->nullable()->default('like');
                 $table->timestamp('created_at')->useCurrent();
 
                 $table->unique(['user_id', 'post_id']);
