@@ -25,7 +25,7 @@ class ProfileController extends Controller
 
         // PHP Native: anonymous posts and anonymous accounts are hidden from other users.
         $postsQuery = $user->posts()
-            ->with('user')
+            ->with(['user', 'category'])
             ->withCount(['comments', 'likes'])
             ->latest();
 

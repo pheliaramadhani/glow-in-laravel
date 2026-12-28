@@ -70,6 +70,8 @@
                             <span class="handle">{{ '@' . $user->username }}</span>
                         </div>
 
+                        @include('partials.post-category', ['post' => $post])
+
                         @include('partials.post-menu', ['post' => $post])
                     </div>
                     <p class="post-body">{{ $post->content }}</p>

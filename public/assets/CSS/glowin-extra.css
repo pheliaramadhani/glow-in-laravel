@@ -1178,6 +1178,24 @@
     padding: 6px 16px;
 }
 
+/* Label kategori postingan: pill di kanan header kartu post (posisinya sama seperti di landing page) */
+.post-category-tag {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    max-width: 140px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: #FFF4EC;
+    color: #FF6B00;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
 .post-body {
     font-size: 14px;
     line-height: 1.6;

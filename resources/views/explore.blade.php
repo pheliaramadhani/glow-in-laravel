@@ -31,6 +31,8 @@
                         <span class="handle">{{ $displayHandle }}</span>
                     </div>
 
+                    @include('partials.post-category', ['post' => $post])
+
                     @if (! $isOwner && ! $isAnonPost)
                         <button type="button" class="follow-pill-btn {{ ($post->is_following ?? false) ? 'following' : '' }}"
                                 data-follow-url="{{ route('profile.follow', $post->user->username) }}"

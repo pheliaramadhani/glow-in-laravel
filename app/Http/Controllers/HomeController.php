@@ -59,7 +59,7 @@ class HomeController extends Controller
 
         $this->seedDummyPosts();
 
-        $posts = Post::with('user')
+        $posts = Post::with(['user', 'category'])
             ->withCount(['comments', 'likes'])
             ->whereNotNull('image')
             ->where('image', '!=', '')

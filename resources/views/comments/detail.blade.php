@@ -34,6 +34,8 @@
                         <span class="handle">{{ $displayHandle }}</span>
                     </div>
 
+                    @include('partials.post-category', ['post' => $post])
+
                     @if ($canReportPost || $canEditPost)
                         <div class="post-dropdown" onclick="event.stopPropagation();">
                             <button type="button" class="post-dropdown-btn" aria-label="Menu postingan" onclick="this.nextElementSibling.classList.toggle('show');">
