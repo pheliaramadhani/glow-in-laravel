@@ -2477,3 +2477,43 @@ dan `DELETE /profile` (web, hapus akun via session).
   yang diikuti (`follower_id = target`, `following_id = me`).
 - Response 200: `{ "success": true, "message": "Follower removed successfully" }`.
 - Status: 200 sukses, 401 tanpa token, 404 relasi tidak ditemukan.
+
+---
+
+## Tambahan — 3 Controller API Profile (Followers & Following)
+
+Setelah penyesuaian, bagian profile punya 3 controller API lengkap (CRUD):
+
+1. `Api\ProfileController` (profil sendiri)
+   - `GET /api/profile`
+   - `POST /api/profile`
+   - `PUT/PATCH /api/profile`
+   - `DELETE /api/profile`
+   - `POST /api/profile/avatar`
+   - `DELETE /api/profile/avatar`
+
+2. `Api\FollowersController` (followers)
+   - `GET /api/followers` (index)
+   - `GET /api/followers/{id}` (show)
+   - `POST /api/followers` (store)
+   - `PUT/PATCH /api/followers/{id}` (update)
+   - `DELETE /api/followers/{id}` (destroy)
+   - Endpoint lama: `GET /api/profile/followers`, `DELETE /api/users/{id}/follower`
+
+3. `Api\FollowingController` (following)
+   - `GET /api/following` (index)
+   - `GET /api/following/{id}` (show)
+   - `POST /api/following` (store)
+   - `PUT/PATCH /api/following/{id}` (update)
+   - `DELETE /api/following/{id}` (destroy)
+   - Endpoint lama: `GET /api/profile/following`, `POST /api/users/{id}/follow`,
+     `DELETE /api/users/{id}/follow`, `GET /api/users/{id}/follow/status`
+
+Penjelasan singkat:
+- `GET` = lihat daftar/detail.
+- `POST` = buat relasi follow baru (klik Follow).
+- `DELETE` = hapus relasi follow (klik Unfollow).
+- `PUT/PATCH` = ubah relasi (untuk melengkapi CRUD, jarang dipakai di UI).
+
+Perubahan hanya pada bagian profile (controller profile + followers + following + route).
+File lain (comment, post, booking, dll.) tidak diubah.

@@ -7,20 +7,75 @@ use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
 class ProfileController extends Controller
 {
     /**
-     * Display the authenticated user's profile.
+     * Display a listing of profiles (users).
      */
-    public function show(Request $request): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $user = $request->user()
-            ->loadCount(['posts', 'followers', 'following'])
-            ->load('posts');
+        $profiles = User::query()
+            ->select(['id', 'username', 'name', 'bio', 'location', 'profile_pic', 'header_pic', 'role', 'is_anonymous', 'created_at'])
+            ->orderBy('id')
+            ->paginate(20);
 
-        return response()->json($user);
+        return response()->json([
+            'success' => true,
+            'data' => $profiles,
+        ]);
+    }
+
+    /**
+     * Display the specified user's public profile.
+     */
+    public function show(Request $request, ?User $user = null): JsonResponse
+    {
+        $target = $user ?? $request->user();
+
+        $target->loadCount(['posts', 'followers', 'following'])->load('posts');
+
+        return response()->json($target);
+    }
+
+    /**
+     * Store a newly created profile (user) in storage.
+     */
+    public function store(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'username' => ['required', 'string', 'max:50', 'unique:users,username'],
+            'password' => ['required', 'string', 'min:8'],
+            'name' => ['nullable', 'string', 'max:100'],
+            'bio' => ['nullable', 'string', 'max:1000'],
+            'location' => ['nullable', 'string', 'max:100'],
+            'role' => ['sometimes', 'string', 'in:postinger,spesialis,admin'],
+        ]);
+
+        $user = User::create([
+            'username' => $validated['username'],
+            'password' => Hash::make($validated['password']),
+            'name' => $validated['name'] ?? null,
+            'bio' => $validated['bio'] ?? null,
+            'location' => $validated['location'] ?? null,
+            'role' => $validated['role'] ?? 'postinger',
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Profil berhasil dibuat.',
+            'data' => $user,
+        ], 201);
+    }
+
+    /**
+     * Delete the authenticated user's account (alias for destroyAccount).
+     */
+    public function destroy(Request $request): JsonResponse
+    {
+        return $this->destroyAccount($request);
     }
 
     /**

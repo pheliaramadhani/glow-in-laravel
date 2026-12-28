@@ -3,7 +3,8 @@
 use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\ChatController;
 use App\Http\Controllers\Api\CommentController;
-use App\Http\Controllers\Api\FollowController;
+use App\Http\Controllers\Api\FollowersController;
+use App\Http\Controllers\Api\FollowingController;
 use App\Http\Controllers\Api\Jaki\BookingController as JakiBookingApiController;
 use App\Http\Controllers\Api\Jaki\MessageController as JakiMessageApiController;
 use App\Http\Controllers\Api\Jaki\ScheduleController as JakiScheduleApiController;
@@ -19,16 +20,30 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Profile & follow
     Route::get('/profile', [ProfileController::class, 'show']);
+    Route::post('/profile', [ProfileController::class, 'store']);
     Route::match(['put', 'patch'], '/profile', [ProfileController::class, 'update']);
     Route::post('/profile/avatar', [ProfileController::class, 'uploadAvatar']);
     Route::delete('/profile/avatar', [ProfileController::class, 'destroyAvatar']);
     Route::delete('/profile', [ProfileController::class, 'destroyAccount']);
-    Route::get('/profile/followers', [FollowController::class, 'followers']);
-    Route::get('/profile/following', [FollowController::class, 'following']);
-    Route::post('/users/{id}/follow', [FollowController::class, 'follow']);
-    Route::delete('/users/{id}/follow', [FollowController::class, 'unfollow']);
-    Route::get('/users/{id}/follow/status', [FollowController::class, 'followStatus']);
-    Route::delete('/users/{id}/follower', [FollowController::class, 'removeFollower']);
+    Route::get('/profile/followers', [FollowersController::class, 'followers']);
+    Route::get('/profile/following', [FollowingController::class, 'following']);
+    Route::post('/users/{id}/follow', [FollowingController::class, 'follow']);
+    Route::delete('/users/{id}/follow', [FollowingController::class, 'unfollow']);
+    Route::get('/users/{id}/follow/status', [FollowingController::class, 'followStatus']);
+    Route::delete('/users/{id}/follower', [FollowersController::class, 'removeFollower']);
+
+    // CRUD lengkap followers & following
+    Route::get('/followers', [FollowersController::class, 'index']);
+    Route::get('/followers/{id}', [FollowersController::class, 'show']);
+    Route::post('/followers', [FollowersController::class, 'store']);
+    Route::match(['put', 'patch'], '/followers/{id}', [FollowersController::class, 'update']);
+    Route::delete('/followers/{id}', [FollowersController::class, 'destroy']);
+
+    Route::get('/following', [FollowingController::class, 'index']);
+    Route::get('/following/{id}', [FollowingController::class, 'show']);
+    Route::post('/following', [FollowingController::class, 'store']);
+    Route::match(['put', 'patch'], '/following/{id}', [FollowingController::class, 'update']);
+    Route::delete('/following/{id}', [FollowingController::class, 'destroy']);
     Route::get('/users/{user:username}', [ProfileController::class, 'showUser']);
 
     // Chat
