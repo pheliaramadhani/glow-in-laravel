@@ -7,6 +7,60 @@
     margin-top: 8px;
 }
 
+/* Banner notifikasi realtime (sama seperti PHP Native) */
+.realtime-notif-banner {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: rgba(26, 29, 36, 0.96);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 107, 0, 0.35);
+    color: #fff;
+    padding: 14px 18px;
+    border-radius: 18px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5), 0 0 20px rgba(255, 107, 0, 0.15);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    z-index: 9999999;
+    transform: translateY(120px);
+    opacity: 0;
+    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+    max-width: 340px;
+}
+
+.realtime-notif-banner.show {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.realtime-notif-banner img {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #ff6b00;
+    flex-shrink: 0;
+}
+
+.realtime-notif-text {
+    display: flex;
+    flex-direction: column;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.realtime-notif-text strong {
+    color: #ff6b00;
+    font-weight: 700;
+}
+
+.realtime-notif-text span {
+    color: #e0e0e0;
+}
+
 /* Edit Profile (form Breeze di dalam kartu Native) */
 .profile-edit-card {
     max-width: 720px;
@@ -1167,7 +1221,7 @@
 
 .tweet-actions .item .text-red-500,
 .tweet-actions .item .text-error {
-    color: #ef4444;
+    color: #FF6B00;
 }
 
 /* Kartu lain: skala teks ringkas dan konsisten */

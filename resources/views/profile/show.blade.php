@@ -69,15 +69,23 @@
                             <span class="name">{{ $displayName }}</span>
                             <span class="handle">{{ '@' . $user->username }}</span>
                         </div>
+
+                        @include('partials.post-menu', ['post' => $post])
                     </div>
                     <p class="post-body">{{ $post->content }}</p>
                     @if ($post->image && trim($post->image) !== '')
                         <div class="tweet-media"><img src="{{ $post->image }}" alt="Post Image"></div>
                     @endif
                     <div class="post-divider"></div>
-                    <div class="tweet-actions">
-                        <div class="item"><i class="fa-regular fa-heart"></i><span>{{ $post->likes_count }}</span></div>
-                        <div class="item"><i class="fa-regular fa-comment"></i><span>{{ $post->comments_count }}</span></div>
+                    <div class="tweet-actions" onclick="event.stopPropagation();">
+                        <div class="item post-reaction-wrap" data-like-url="{{ route('posts.like', $post->id) }}"
+                             onclick="togglePostLike(this);">
+                            <i class="fa-{{ ($post->is_liked ?? false) ? 'solid' : 'regular' }} fa-heart {{ ($post->is_liked ?? false) ? 'text-red-500' : '' }}"></i>
+                            <span class="like-count">{{ $post->likes_count }}</span>
+                        </div>
+                        <div class="item" onclick="window.location.href='{{ route('posts.create', ['post_id' => $post->id]) }}';">
+                            <i class="fa-regular fa-comment"></i><span>{{ $post->comments_count }}</span>
+                        </div>
                         <div class="item"><i class="fa-solid fa-share-nodes"></i><span>0</span></div>
                     </div>
                 </article>
@@ -88,6 +96,7 @@
     </div>
 
     @push('scripts')
+    @include('partials.feed-scripts')
     <script>
         async function toggleProfileFollow(btnEl) {
             const isF = btnEl.classList.contains('following');

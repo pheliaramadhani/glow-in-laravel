@@ -33,10 +33,13 @@ Route::middleware('auth')->group(function () {
         Route::get('/users', [HomeController::class, 'searchUsers'])->name('users');
     });
 
+    // Halaman buat post. ?post_id=... dipakai semua role untuk menulis komentar;
+    // membuat post baru tetap hanya untuk postinger (dicek di controller).
+    Route::get('/posts/create', [PostController::class, 'create'])->name('posts.create');
+
     // === Postinger-only routes ===
     Route::middleware('role:postinger')->group(function () {
         // Post routes
-        Route::get('/posts/create', [PostController::class, 'create'])->name('posts.create');
         Route::post('/posts', [PostController::class, 'store'])->name('posts.store');
         Route::get('/posts/{post}/edit', [PostController::class, 'edit'])->name('posts.edit');
         Route::put('/posts/{post}', [PostController::class, 'update'])->name('posts.update');

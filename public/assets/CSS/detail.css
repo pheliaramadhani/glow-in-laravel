@@ -96,6 +96,28 @@
     transform: translateY(-1px);
 }
 
+/* Kartu komentar yang sedang dibuka di kartu utama */
+.comment-card.is-active {
+    border-color: #ff6b00;
+    box-shadow: 0 0 0 2px rgba(255, 107, 0, 0.25);
+}
+
+/* Tautan kembali ke postingan di kartu utama (saat komentar dibuka) */
+.detail-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #ff6b00;
+    text-decoration: none;
+}
+
+.detail-back-link:hover {
+    text-decoration: underline;
+}
+
 .comment-card .post-header {
     margin-bottom: 8px;
     gap: 10px;

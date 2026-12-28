@@ -1,3 +1,7 @@
+{{-- Halaman buat post. Tampilannya selalu sama, baik dari tombol Post di sidebar maupun dari ikon komentar.
+     Bedanya hanya saat tombol Post diklik:
+     - tanpa ?post_id  : disimpan sebagai post baru, lalu tampil di home.
+     - dengan ?post_id : disimpan sebagai komentar postingan itu, lalu tampil di bagian komentar. --}}
 <x-app-layout>
     @push('styles')
         <link rel="stylesheet" href="{{ asset('assets/CSS/post.css') }}">
@@ -6,7 +10,17 @@
     <x-top-header title="Create Post" />
 
     <div class="container">
-        <form id="post-form" action="{{ route('posts.store') }}" method="POST" class="post-card">
+        <form id="post-form"
+            @if ($commentPost !== null)
+                data-mode="comment"
+                data-post-id="{{ $commentPost->id }}"
+                data-comment-url="{{ route('comments.store') }}"
+                data-back-url="{{ route('posts.show', $commentPost->id) }}#comments"
+                onsubmit="return submitComment(event)"
+            @else
+                action="{{ route('posts.store') }}" method="POST"
+            @endif
+            class="post-card">
             @csrf
 
             <div class="post-header post-header-flex">
@@ -56,6 +70,51 @@
 
     @push('scripts')
     <script>
+        // Dibuka dari ikon komentar: teksnya dikirim sebagai komentar lewat endpoint komentar yang sudah ada,
+        // lalu buka postingannya di bagian komentar.
+        async function submitComment(event) {
+            event.preventDefault();
+            const form = document.getElementById('post-form');
+            const textarea = document.getElementById('post-content');
+            const button = form.querySelector('button[type="submit"]');
+            const text = textarea.value.trim();
+            if (!text) {
+                textarea.focus();
+                return false;
+            }
+
+            button.disabled = true;
+            try {
+                const res = await fetch(form.dataset.commentUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                    },
+                    body: JSON.stringify({ post_id: form.dataset.postId, comment_text: text })
+                });
+
+                if (res.ok) {
+                    window.location.href = form.dataset.backUrl;
+                    return false;
+                }
+
+                let message = 'Failed to post comment. Please try again.';
+                try {
+                    const data = await res.json();
+                    const first = data.errors ? Object.values(data.errors)[0] : null;
+                    if (first && first[0]) message = first[0];
+                    else if (data.message) message = data.message;
+                } catch (e) {}
+                alert(message);
+            } catch (e) {
+                alert('Failed to post comment. Please try again.');
+            }
+            button.disabled = false;
+            return false;
+        }
+
         function onPostImagePicked(url) {
             if (!url) return;
             const prev = document.getElementById('post-image-preview');

@@ -9,12 +9,22 @@ use Illuminate\Support\Facades\File;
 
 class PostController extends Controller
 {
-    public function create()
+    public function create(Request $request)
     {
+        // Mode komentar (?post_id=...): halaman ini dipakai untuk membalas postingan, semua role boleh.
+        $commentPost = null;
+        if ($request->filled('post_id')) {
+            $commentPost = Post::findOrFail($request->query('post_id'));
+        } elseif (! $request->user()->isPostinger()) {
+            // Tanpa post_id berarti membuat post baru: tetap hanya untuk postinger.
+            // Arahkan sama seperti RoleMiddleware (ke halaman sesuai role).
+            return redirect($request->user()->isSpesialis() ? route('spesialis.dashboard') : route('admin.dashboard'));
+        }
+
         $categories = Category::orderBy('name')->get();
         $images = $this->getImageList();
 
-        return view('posts.create', compact('categories', 'images'));
+        return view('posts.create', compact('categories', 'images', 'commentPost'));
     }
 
     public function store(Request $request)
@@ -77,10 +87,7 @@ class PostController extends Controller
     {
         $postModel = Post::findOrFail($post);
 
-        $user = $request->user();
-        if ((int) $postModel->user_id !== (int) $user->id && ($user->role ?? null) !== 'admin') {
-            abort(403, 'Tidak diizinkan mengedit postingan ini.');
-        }
+        $this->authorizeOwner($request, $postModel);
 
         $categories = Category::orderBy('name')->get();
         $images = $this->getImageList();
@@ -104,10 +111,7 @@ class PostController extends Controller
     {
         $postModel = Post::findOrFail($post);
 
-        $user = $request->user();
-        if ((int) $postModel->user_id !== (int) $user->id && ($user->role ?? null) !== 'admin') {
-            abort(403, 'Tidak diizinkan mengubah postingan ini.');
-        }
+        $this->authorizeOwner($request, $postModel);
 
         $validated = $request->validate([
             'content'      => ['required', 'string', 'max:10000'],
@@ -132,15 +136,27 @@ class PostController extends Controller
     {
         $postModel = Post::findOrFail($post);
 
-        $user = $request->user();
-        if ((int) $postModel->user_id !== (int) $user->id && ($user->role ?? null) !== 'admin') {
-            abort(403, 'Tidak diizinkan menghapus postingan ini.');
-        }
+        $this->authorizeOwner($request, $postModel);
 
         $postModel->delete();
 
-        return redirect('/')
+        // Dari halaman detail post, kembali ke home (post sudah tidak ada). Dari halaman lain, tetap di halaman itu.
+        $fromDetail = url()->previous() === route('posts.show', $postModel->id);
+
+        return ($fromDetail ? redirect()->route('home') : redirect()->back())
             ->with('success', 'Postingan berhasil dihapus.');
+    }
+
+    /**
+     * Hanya user yang membuat postingan sendiri yang boleh mengubah/menghapusnya.
+     */
+    private function authorizeOwner(Request $request, Post $post): void
+    {
+        $user = $request->user();
+
+        if (! $user || ! $user->isPostinger() || (int) $post->user_id !== (int) $user->id) {
+            abort(403, 'Tidak diizinkan mengubah postingan ini.');
+        }
     }
 
     public function listImages()

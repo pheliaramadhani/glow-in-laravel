@@ -17,7 +17,8 @@
         $displayHandle = $isAnon ? '@anonim' : '@' . ($post->user->username ?? '');
         $isOwner = auth()->id() === $post->user_id;
         $canEditPost = $isOwner && auth()->user()->isPostinger();
-        $canReportPost = ! $isAnon || $isOwner;
+        // Bukan pemilik tidak bisa report post anonim; pemilik tidak report post sendiri.
+        $canReportPost = ! $isOwner && ! $isAnon;
     @endphp
 
     <x-top-header title="Post" />
@@ -33,7 +34,7 @@
                         <span class="handle">{{ $displayHandle }}</span>
                     </div>
 
-                    @if ($canReportPost || $isOwner)
+                    @if ($canReportPost || $canEditPost)
                         <div class="post-dropdown" onclick="event.stopPropagation();">
                             <button type="button" class="post-dropdown-btn" aria-label="Menu postingan" onclick="this.nextElementSibling.classList.toggle('show');">
                                 <i class="fa-solid fa-ellipsis"></i>
@@ -44,10 +45,10 @@
                                         <i class="fa-regular fa-flag"></i> Report
                                     </a>
                                 @endif
-                                @if ($canEditPost)
+                                @if ($isOwner && $canEditPost)
                                     <a href="{{ route('posts.edit', $post->id) }}"><i class="fa-solid fa-pen-to-square"></i> Edit</a>
                                 @endif
-                                @if ($isOwner)
+                                @if ($isOwner && $canEditPost)
                                     <form action="{{ route('posts.destroy', $post->id) }}" method="POST" style="margin:0;" onsubmit="return confirm('Hapus postingan ini?');">
                                         @csrf
                                         @method('DELETE')
@@ -71,10 +72,10 @@
                 <div class="post-divider"></div>
                 <div class="tweet-actions">
                     <div class="item" id="btn-like-action" onclick="handleLike()">
-                        <i class="fa-{{ ($post->is_liked ?? false) ? 'solid' : 'regular' }} fa-heart" id="detail-like-icon"></i>
+                        <i class="fa-{{ ($post->is_liked ?? false) ? 'solid' : 'regular' }} fa-heart {{ ($post->is_liked ?? false) ? 'text-error' : '' }}" id="detail-like-icon"></i>
                         <span id="detail-like-count">{{ $post->likes_count }}</span>
                     </div>
-                    <div class="item">
+                    <div class="item" onclick="window.location.href='{{ route('posts.create', ['post_id' => $post->id]) }}';">
                         <i class="fa-regular fa-comment"></i>
                         <span id="detail-comment-count">{{ $post->comments_count }}</span>
                     </div>
@@ -86,7 +87,7 @@
             </article>
 
             {{-- KARTU KANAN: KOMENTAR & INPUT --}}
-            <section class="detail-interaction-card">
+            <section class="detail-interaction-card" id="comments">
                 <div class="detail-comments-list" id="detail-comments-container">
                     <p class="empty-state">Memuat komentar...</p>
                 </div>
@@ -106,12 +107,113 @@
     <script>
         const postId = @json($post->id);
         const postDetailUrl = @json(route('posts.show', $post->id));
+        // Halaman tulis komentar (sama dengan halaman buat post, mode komentar).
+        const replyPageUrl = @json(route('posts.create', ['post_id' => $post->id]));
         const currentUserId = @json(auth()->id());
         const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
         const isLikedInit = @json((bool) ($post->is_liked ?? false));
         const reportCommentBase = @json(route('report.create', ['type' => 'comment', 'id' => '__ID__']));
 
         let isPostLiked = isLikedInit;
+
+        // Komentar yang diklik dibuka sebagai kartu utama (tampilan sama dengan detail post).
+        let commentsCache = [];
+        let mainCardBackup = null;
+        const mainCard = document.getElementById('main-post-card');
+
+        function splitTitleBody(text) {
+            const lines = String(text ?? '').split(/\r\n|\r|\n/);
+            if (lines.length > 1 && lines[0].length < 80) {
+                return { title: lines[0], body: lines.slice(1).join('\n').trim() };
+            }
+            return { title: null, body: String(text ?? '') };
+        }
+
+        function syncPostLikeIcon() {
+            const iconEl = document.getElementById('detail-like-icon');
+            if (!iconEl) return;
+            iconEl.classList.toggle('fa-solid', isPostLiked);
+            iconEl.classList.toggle('fa-regular', !isPostLiked);
+            iconEl.classList.toggle('text-error', isPostLiked);
+        }
+
+        // Kartu utama = komentar yang dipilih (gaya kartu detail post).
+        function showCommentAsMain(comment, scrollToCard) {
+            if (!mainCardBackup) mainCardBackup = mainCard.innerHTML;
+
+            const author = comment.user || {};
+            const authorName = author.name || author.username || 'User';
+            const authorPic = author.profile_pic || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(authorName) + '&background=ff6b00&color=ffffff';
+            const isOwner = String(comment.user_id) === String(currentUserId);
+            const parts = splitTitleBody(comment.comment_text);
+            const reportUrl = reportCommentBase.replace('__ID__', comment.id);
+            const deleteBtn = isOwner
+                ? `<button type="button" onclick="deleteCommentDetail(${comment.id})"><i class="fa-solid fa-trash"></i> Hapus</button>`
+                : '';
+
+            mainCard.innerHTML = `
+                <a class="detail-back-link" href="${location.pathname}"><i class="fa-solid fa-arrow-left"></i> Kembali ke postingan</a>
+                <div class="post-header">
+                    <img src="${escapeHtml(authorPic)}" class="avatar" alt="Avatar">
+                    <div class="post-user-info">
+                        <span class="name detail-author-name">${escapeHtml(authorName)}</span>
+                        <span class="handle">@${escapeHtml(author.username || 'user')}</span>
+                    </div>
+                    <div class="post-dropdown" onclick="event.stopPropagation();">
+                        <button type="button" class="post-dropdown-btn" aria-label="Menu komentar" onclick="this.nextElementSibling.classList.toggle('show');">
+                            <i class="fa-solid fa-ellipsis"></i>
+                        </button>
+                        <div class="post-dropdown-content">
+                            <a href="${reportUrl}"><i class="fa-regular fa-flag"></i> Report</a>
+                            ${deleteBtn}
+                        </div>
+                    </div>
+                </div>
+                ${parts.title !== null ? `<h2 class="detail-post-title">${escapeHtml(parts.title)}</h2>` : ''}
+                <p class="post-body detail-post-body">${escapeHtml(parts.body)}</p>
+                <div class="post-divider"></div>
+                <div class="tweet-actions">
+                    <div class="item"><i class="fa-regular fa-heart"></i><span>0</span></div>
+                    <div class="item"><i class="fa-regular fa-comment"></i><span>0</span></div>
+                    <div class="item"><i class="fa-solid fa-share-nodes"></i><span>0</span></div>
+                </div>`;
+
+            document.querySelectorAll('.comment-card.is-active').forEach(el => el.classList.remove('is-active'));
+            const activeCard = document.querySelector(`.comment-card[data-comment-id="${comment.id}"]`);
+            if (activeCard) activeCard.classList.add('is-active');
+            if (scrollToCard) mainCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // Kartu utama kembali ke postingan asli.
+        function showPostAsMain() {
+            if (mainCardBackup) mainCard.innerHTML = mainCardBackup;
+            syncPostLikeIcon();
+            document.querySelectorAll('.comment-card.is-active').forEach(el => el.classList.remove('is-active'));
+        }
+
+        function renderMainFromUrl(scrollToCard) {
+            const id = new URLSearchParams(location.search).get('comment');
+            const selected = id ? commentsCache.find(c => String(c.id) === String(id)) : null;
+            if (selected) {
+                showCommentAsMain(selected, scrollToCard);
+            } else {
+                if (id) history.replaceState(null, '', location.pathname);
+                showPostAsMain();
+            }
+        }
+
+        // Klik komentar: buka sebagai kartu utama tanpa memuat ulang halaman (endpoint tetap posts.show).
+        function openComment(commentId) {
+            history.pushState({ comment: commentId }, '', location.pathname + '?comment=' + encodeURIComponent(commentId));
+            renderMainFromUrl(true);
+        }
+
+        window.addEventListener('popstate', () => renderMainFromUrl(false));
+
+        // Dibuka dengan #comments (habis mengirim komentar dari halaman tulis): tampilkan kolom komentar.
+        if (location.hash === '#comments') {
+            document.getElementById('comments').scrollIntoView({ block: 'start' });
+        }
 
         function escapeHtml(value) {
             return String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
@@ -130,9 +232,9 @@
                 countEl.textContent = data.count;
                 if (isPostLiked) {
                     iconEl.classList.remove('fa-regular');
-                    iconEl.classList.add('fa-solid');
+                    iconEl.classList.add('fa-solid', 'text-error');
                 } else {
-                    iconEl.classList.remove('fa-solid');
+                    iconEl.classList.remove('fa-solid', 'text-error');
                     iconEl.classList.add('fa-regular');
                 }
             }
@@ -144,12 +246,17 @@
             });
             const payload = await res.json();
             const comments = payload.data || payload;
+            const loaded = Array.isArray(comments);
             const container = document.getElementById('detail-comments-container');
-            document.getElementById('detail-comment-count').textContent = Array.isArray(comments) ? comments.length : 0;
+            const countEl = document.getElementById('detail-comment-count');
+            if (countEl) countEl.textContent = loaded ? comments.length : 0;
+            commentsCache = loaded ? comments : [];
 
             container.innerHTML = '';
-            if (!Array.isArray(comments) || comments.length === 0) {
+            if (!loaded || comments.length === 0) {
                 container.innerHTML = '<p class="empty-state">Belum ada komentar.</p>';
+                // Jika daftar komentar gagal dimuat, ?comment= di URL dipertahankan agar bisa dicoba lagi.
+                if (loaded) renderMainFromUrl(false);
                 return;
             }
 
@@ -164,7 +271,7 @@
                     : '';
 
                 container.innerHTML += `
-                <article class="comment-card" onclick="window.location.href='${postDetailUrl}';">
+                <article class="comment-card" data-comment-id="${c.id}" onclick="openComment(${c.id});">
                     <div class="post-header">
                         <img src="${escapeHtml(authorPic)}" class="avatar" alt="Avatar">
                         <div class="post-user-info">
@@ -185,11 +292,13 @@
                     <div class="post-divider"></div>
                     <div class="tweet-actions" onclick="event.stopPropagation();">
                         <div class="item"><i class="fa-regular fa-heart"></i><span>0</span></div>
-                        <div class="item"><i class="fa-regular fa-comment"></i><span>0</span></div>
+                        <div class="item reply-comment-icon" onclick="window.location.href='${replyPageUrl}';"><i class="fa-regular fa-comment"></i><span>0</span></div>
                         <div class="item"><i class="fa-solid fa-share-nodes"></i><span>0</span></div>
                     </div>
                 </article>`;
             });
+
+            renderMainFromUrl(false);
         }
 
         async function handleAddComment() {

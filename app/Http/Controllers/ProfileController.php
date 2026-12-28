@@ -36,6 +36,10 @@ class ProfileController extends Controller
 
         $posts = $postsQuery->get();
 
+        // Status like post untuk user yang sedang login (ikon like di kartu post).
+        $likedIds = $viewer->likes()->whereIn('post_id', $posts->pluck('id'))->pluck('post_id')->all();
+        $posts->each(fn ($post) => $post->is_liked = in_array($post->id, $likedIds));
+
         return view('profile.show', [
             'user' => $user,
             'posts' => $posts,

@@ -38,4 +38,31 @@ window.togglePostLike = async function (el, payload = {}) {
         delete wrap.dataset.currentReaction;
     }
 };
+
+// Tombol Follow / Following di kartu post (feed)
+window.toggleFeedFollow = async function (btn) {
+    if (!btn) return;
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+    const isFollowing = btn.dataset.following === '1';
+    const url = isFollowing ? btn.dataset.unfollowUrl : btn.dataset.followUrl;
+    if (!url) return;
+
+    try {
+        const res = await fetch(url, {
+            method: isFollowing ? 'DELETE' : 'POST',
+            headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf, 'X-Requested-With': 'XMLHttpRequest' },
+        });
+        if (!res.ok) {
+            const data = await res.json().catch(() => ({}));
+            alert(data.message || 'Gagal mengubah status follow.');
+            return;
+        }
+
+        btn.dataset.following = isFollowing ? '0' : '1';
+        btn.textContent = isFollowing ? 'Follow' : 'Following';
+        btn.classList.toggle('following', !isFollowing);
+    } finally {
+        btn.disabled = false;
+    }
+};
 </script>
